@@ -45,8 +45,12 @@ val decode(std::string data) {
   size_t component_count = pixel_count * COMPONENTS_PER_PIXEL;
 
   EXPECT_EQ(JXL_DEC_COLOR_ENCODING, JxlDecoderProcessInput(dec.get()));
-  JxlColorEncoding srgb;
-  JxlColorEncodingSetToSRGB(&srgb, /*is_gray=*/JXL_FALSE);
+  JxlColorEncoding srgb = {};
+  srgb.color_space = JXL_COLOR_SPACE_RGB;
+  srgb.white_point = JXL_WHITE_POINT_D65;
+  srgb.primaries = JXL_PRIMARIES_SRGB;
+  srgb.transfer_function = JXL_TRANSFER_FUNCTION_SRGB;
+  srgb.rendering_intent = JXL_RENDERING_INTENT_RELATIVE;
   // Best effort: if the conversion isn't possible the pixels come out in the
   // image's own colour space, as a browser without colour management would show.
   JxlDecoderSetOutputColorProfile(dec.get(), &srgb, nullptr, 0);

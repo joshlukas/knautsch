@@ -42,7 +42,8 @@ $(OUT_JS):
 $(CODEC_SIMD_BUILD_DIR)/Makefile: CMAKE_FLAGS+=-DWEBP_ENABLE_SIMD=1
 # libwebp's SSE4.1 files rely on SSE2 helpers. With Emscripten both need to be
 # switched on explicitly, together with WebAssembly SIMD.
-$(CODEC_SIMD_BUILD_DIR)/libwebp.a: export CFLAGS+=-msimd128 -msse2 -msse4.1
+# The flags are needed when CMake probes for SIMD support, too.
+$(CODEC_SIMD_BUILD_DIR)/Makefile $(CODEC_SIMD_BUILD_DIR)/libwebp.a: export CFLAGS+=-msimd128 -msse2 -msse4.1
 
 %/Makefile: $(CODEC_DIR)/CMakeLists.txt
 	emcmake cmake \
