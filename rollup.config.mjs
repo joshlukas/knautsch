@@ -12,27 +12,26 @@
  */
 import * as path from 'path';
 import { promises as fsp } from 'fs';
-import del from 'del';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import terser from '@rollup/plugin-terser';
-import OMT from '@surma/rollup-plugin-off-main-thread';
+import OMT from './lib/omt-plugin.mjs';
 import replace from '@rollup/plugin-replace';
-import { importMetaAssets } from '@web/rollup-plugin-import-meta-assets';
+import importMetaAssets from './lib/import-meta-assets-plugin.mjs';
 
-import simpleTS from './lib/simple-ts';
-import clientBundlePlugin from './lib/client-bundle-plugin';
-import nodeExternalPlugin from './lib/node-external-plugin';
-import cssPlugin from './lib/css-plugin';
-import urlPlugin from './lib/url-plugin';
-import resolveDirsPlugin from './lib/resolve-dirs-plugin';
-import runScript from './lib/run-script';
-import emitFiles from './lib/emit-files-plugin';
-import featurePlugin from './lib/feature-plugin';
-import initialCssPlugin from './lib/initial-css-plugin';
-import serviceWorkerPlugin from './lib/sw-plugin';
-import dataURLPlugin from './lib/data-url-plugin';
-import entryDataPlugin, { fileNameToURL } from './lib/entry-data-plugin';
+import simpleTS from './lib/simple-ts.mjs';
+import clientBundlePlugin from './lib/client-bundle-plugin.mjs';
+import nodeExternalPlugin from './lib/node-external-plugin.mjs';
+import cssPlugin from './lib/css-plugin.mjs';
+import urlPlugin from './lib/url-plugin.mjs';
+import resolveDirsPlugin from './lib/resolve-dirs-plugin.mjs';
+import runScript from './lib/run-script.mjs';
+import emitFiles from './lib/emit-files-plugin.mjs';
+import featurePlugin from './lib/feature-plugin.mjs';
+import initialCssPlugin from './lib/initial-css-plugin.mjs';
+import serviceWorkerPlugin from './lib/sw-plugin.mjs';
+import dataURLPlugin from './lib/data-url-plugin.mjs';
+import entryDataPlugin, { fileNameToURL } from './lib/entry-data-plugin.mjs';
 import dedent from 'dedent';
 
 function resolveFileUrl({ fileName }) {
@@ -65,11 +64,11 @@ function jsFileName(chunkInfo) {
 
 export default async function ({ watch }) {
   const omtLoaderPromise = fsp.readFile(
-    path.join(__dirname, 'lib', 'omt.ejs'),
+    path.join(import.meta.dirname, 'lib', 'omt.ejs'),
     'utf-8',
   );
 
-  await del('.tmp/build');
+  await fsp.rm('.tmp/build', { recursive: true, force: true });
 
   const isProduction = !watch;
 
@@ -101,6 +100,7 @@ export default async function ({ watch }) {
       format: 'cjs',
       assetFileNames: staticPath,
       exports: 'named',
+      preserveModules: true,
     },
     watch: {
       clearScreen: false,
@@ -111,7 +111,6 @@ export default async function ({ watch }) {
       // although we may need to change this number over time.
       buildDelay: 250,
     },
-    preserveModules: true,
     plugins: [
       { resolveFileUrl, resolveImportMeta: resolveImportMetaUrlInStaticBuild },
       clientBundlePlugin(
@@ -127,7 +126,11 @@ export default async function ({ watch }) {
             ...commonPlugins(),
             commonjs(),
             resolve(),
-            replace({ __PRERENDER__: false, __PRODUCTION__: isProduction }),
+            replace({
+              preventAssignment: true,
+              __PRERENDER__: false,
+              __PRODUCTION__: isProduction,
+            }),
             entryDataPlugin(),
             isProduction ? terser({ module: true }) : {},
           ],
@@ -145,10 +148,14 @@ export default async function ({ watch }) {
         resolveFileUrl,
       ),
       ...commonPlugins(),
-      emitFiles({ include: '**/*', root: path.join(__dirname, 'src', 'copy') }),
+      emitFiles({ include: '**/*', root: path.join(import.meta.dirname, 'src', 'copy') }),
       nodeExternalPlugin(),
       featurePlugin(),
-      replace({ __PRERENDER__: true, __PRODUCTION__: isProduction }),
+      replace({
+        preventAssignment: true,
+        __PRERENDER__: true,
+        __PRODUCTION__: isProduction,
+      }),
       initialCssPlugin(),
       runScript(dir + '/static-build/index.js'),
     ],
