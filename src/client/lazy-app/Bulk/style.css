@@ -1,0 +1,376 @@
+.bulk {
+  width: 100%;
+  height: 100%;
+  contain: strict;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: max-content 1fr max-content max-content;
+  grid-template-areas:
+    'header'
+    'main'
+    'settings'
+    'actions';
+  background: #111;
+  color: var(--white);
+  font-size: 1.2rem;
+  overflow: hidden;
+  /* The app shell disables touch gestures for the image viewer. */
+  touch-action: pan-y;
+
+  @media (min-width: 900px) {
+    grid-template-rows: max-content 1fr max-content;
+    grid-template-columns: 1fr 320px;
+    grid-template-areas:
+      'header header'
+      'main settings'
+      'actions actions';
+  }
+}
+
+.hide {
+  display: none;
+}
+
+.header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-text {
+  min-width: 0;
+  padding-right: 15px;
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.summary {
+  margin: 2px 0 0;
+  color: var(--less-light-gray);
+  font-size: 1.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.back {
+  composes: unbutton from global;
+  position: relative;
+  margin: 9px;
+
+  & > svg {
+    display: block;
+    width: 47px;
+    overflow: visible;
+  }
+
+  &:focus-visible .back-blob {
+    stroke: var(--deep-blue);
+    stroke-width: 5px;
+  }
+
+  @media (min-width: 600px) {
+    margin: 14px;
+
+    & > svg {
+      width: 58px;
+    }
+  }
+}
+
+.back-blob {
+  fill: var(--hot-pink);
+  opacity: 0.77;
+}
+
+.back-x {
+  fill: var(--white);
+}
+
+.main {
+  grid-area: main;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 15px;
+}
+
+.empty {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+  border: 2px dashed #fff4;
+  border-radius: 10px;
+  padding: 2rem 1rem;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.empty-title {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.muted {
+  color: var(--less-light-gray);
+}
+
+.error {
+  color: #ff8a8a;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas:
+    'name actions'
+    'result actions';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 4px 8px 12px;
+  border-bottom: 1px solid #fff2;
+  min-height: 44px;
+  box-sizing: border-box;
+
+  @media (min-width: 600px) {
+    grid-template-columns: minmax(0, 1fr) 190px 80px 150px 76px;
+    grid-template-areas: 'name dimensions size result actions';
+  }
+}
+
+.items-head {
+  composes: item;
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #111;
+  color: var(--less-light-gray);
+  font-size: 1.1rem;
+  min-height: 0;
+
+  @media (min-width: 600px) {
+    display: grid;
+  }
+}
+
+.item-name {
+  grid-area: name;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-dimensions,
+.item-size {
+  display: none;
+  color: var(--less-light-gray);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  @media (min-width: 600px) {
+    display: block;
+  }
+}
+
+.item-dimensions {
+  grid-area: dimensions;
+}
+
+.item-size {
+  grid-area: size;
+  text-align: right;
+}
+
+.item-result {
+  grid-area: result;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (min-width: 600px) {
+    text-align: right;
+  }
+}
+
+.item-spinner {
+  --size: 18px;
+  --stroke-width: 3px;
+  --color: var(--white);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.change-better,
+.change-worse {
+  display: inline-block;
+  min-width: 3.4em;
+  font-weight: bold;
+}
+
+.change-better {
+  color: #7be08f;
+}
+
+.change-worse {
+  color: #ffb36b;
+}
+
+.item-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.icon-button {
+  composes: unbutton from global;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 50%;
+  color: var(--white);
+
+  & svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: #fff2;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.settings {
+  grid-area: settings;
+  min-height: 0;
+  max-height: 45vh;
+  display: grid;
+  transition: opacity 200ms ease;
+
+  --main-theme-color: var(--blue);
+  --hot-theme-color: var(--deep-blue);
+  --header-text-color: var(--dark-text);
+  --scroller-radius: 7px 7px 0 0;
+
+  @media (min-width: 900px) {
+    max-height: none;
+    padding-right: 15px;
+    --scroller-radius: 7px;
+  }
+}
+
+.settings-scroller {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--off-black);
+}
+
+.settings-locked {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-top: 1px solid #fff2;
+  background: var(--off-black);
+}
+
+.actions-spacer {
+  flex: 1;
+}
+
+.button {
+  composes: unbutton from global;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: bold;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.primary-button {
+  composes: button;
+  background: var(--pink);
+  color: var(--white);
+
+  &:hover:not(:disabled) {
+    background: var(--hot-pink);
+  }
+}
+
+.download-button {
+  composes: button;
+  background: var(--blue);
+  color: var(--dark-text);
+
+  &:hover:not(:disabled) {
+    background: var(--light-blue);
+  }
+}
+
+.secondary-button {
+  composes: button;
+  background: var(--dark-gray);
+  color: var(--white);
+
+  &:hover:not(:disabled) {
+    background: #4a4a4a;
+  }
+}
+
+.link-button {
+  composes: unbutton from global;
+  color: inherit;
+  text-decoration: underline;
+}

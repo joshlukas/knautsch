@@ -43,7 +43,7 @@ type PartialButNotUndefined<T> = {
   [P in keyof T]: T[P];
 };
 
-const supportedEncoderMapP: Promise<PartialButNotUndefined<typeof encoderMap>> =
+export const supportedEncoderMapP: Promise<PartialButNotUndefined<typeof encoderMap>> =
   (async () => {
     const supportedEncoderMap: PartialButNotUndefined<typeof encoderMap> = {
       ...encoderMap,

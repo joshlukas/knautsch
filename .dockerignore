@@ -1,0 +1,18 @@
+# Only what the build needs goes into the build context.
+*
+!package.json
+!package-lock.json
+!rollup.config.mjs
+!*tsconfig.json
+!*.d.ts
+!icon-large-maskable.png
+!LICENSE
+!NOTICE
+!THIRD-PARTY-NOTICES.md
+!lib
+!src
+!codecs
+!docker
+**/node_modules
+**/target
+**/*.css.d.ts

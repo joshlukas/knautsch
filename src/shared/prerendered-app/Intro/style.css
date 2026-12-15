@@ -68,7 +68,7 @@
   width: 100vw;
   height: var(--size);
   display: grid;
-  grid-template-rows: max-content max-content;
+  grid-template-rows: repeat(3, max-content);
   justify-items: center;
   align-content: center;
   gap: 0.7rem;
@@ -88,6 +88,12 @@
   height: var(--size);
   fill: var(--white);
   transform: translate(4.3%, -1%);
+}
+
+.bulk-hint {
+  font-size: 1rem;
+  font-style: normal;
+  opacity: 0.9;
 }
 
 .paste-btn {

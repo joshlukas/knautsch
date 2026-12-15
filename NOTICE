@@ -1,0 +1,27 @@
+Knautsch
+Copyright 2026 The Knautsch Authors
+
+This product is a modified version of Squoosh
+(https://github.com/GoogleChromeLabs/squoosh),
+Copyright 2018-2024 Google LLC, licensed under the Apache License,
+Version 2.0. "Squoosh" is a name used by Google LLC; Knautsch is an independent
+project and is not affiliated with or endorsed by Google.
+
+Changes made to the original work (see the Git history for details):
+
+  - Renamed the application, replaced the Squoosh logo, icons and store
+    screenshots with neutral placeholders, and removed Google Analytics.
+  - Added a bulk mode for resizing and recompressing many images at once
+    (src/client/lazy-app/Bulk).
+  - Moved the decode/encode helpers of the editor into
+    src/client/lazy-app/image-pipeline.ts.
+  - Replaced the build toolchain (Rollup 4, TypeScript 5, PostCSS 8) and
+    updated all dependencies; build scripts in lib/ were converted to ES
+    modules.
+  - lib/omt-plugin.mjs is a modified copy of
+    @surma/rollup-plugin-off-main-thread 2.2.3 (Copyright 2018 Google Inc.,
+    Apache License 2.0).
+  - Added a container image (Dockerfile, docker/nginx.conf) and CI workflows.
+
+The image codecs in codecs/ are third-party software under their own
+licenses. See THIRD-PARTY-NOTICES.md.

@@ -148,7 +148,10 @@ export default async function ({ watch }) {
         resolveFileUrl,
       ),
       ...commonPlugins(),
-      emitFiles({ include: '**/*', root: path.join(import.meta.dirname, 'src', 'copy') }),
+      emitFiles({
+        include: '**/*',
+        root: path.join(import.meta.dirname, 'src', 'copy'),
+      }),
       nodeExternalPlugin(),
       featurePlugin(),
       replace({

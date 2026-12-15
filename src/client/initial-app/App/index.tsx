@@ -13,8 +13,18 @@ import Intro from 'shared/prerendered-app/Intro';
 import 'shared/custom-els/loading-spinner';
 
 const ROUTE_EDITOR = '/editor';
+const ROUTE_BULK = '/bulk';
+
+type View = 'intro' | 'editor' | 'bulk';
+
+function viewForPath(pathname: string): View {
+  if (pathname === ROUTE_EDITOR) return 'editor';
+  if (pathname === ROUTE_BULK) return 'bulk';
+  return 'intro';
+}
 
 const compressPromise = import('client/lazy-app/Compress');
+const bulkPromise = import('client/lazy-app/Bulk');
 const swBridgePromise = import('client/lazy-app/sw-bridge');
 
 function back() {
@@ -26,8 +36,11 @@ interface Props {}
 interface State {
   awaitingShareTarget: boolean;
   file?: File;
-  isEditorOpen: Boolean;
+  /** The latest batch of files for the bulk view. */
+  bulkFiles: File[];
+  view: View;
   Compress?: typeof import('client/lazy-app/Compress').default;
+  Bulk?: typeof import('client/lazy-app/Bulk').default;
 }
 
 export default class App extends Component<Props, State> {
@@ -35,9 +48,11 @@ export default class App extends Component<Props, State> {
     awaitingShareTarget: new URL(location.href).searchParams.has(
       'share-target',
     ),
-    isEditorOpen: false,
+    view: 'intro',
     file: undefined,
+    bulkFiles: [],
     Compress: undefined,
+    Bulk: undefined,
   };
 
   snackbar?: SnackBarElement;
@@ -48,6 +63,14 @@ export default class App extends Component<Props, State> {
     compressPromise
       .then((module) => {
         this.setState({ Compress: module.default });
+      })
+      .catch(() => {
+        this.showSnack('Failed to load app');
+      });
+
+    bulkPromise
+      .then((module) => {
+        this.setState({ Bulk: module.default });
       })
       .catch(() => {
         this.showSnack('Failed to load app');
@@ -76,6 +99,12 @@ export default class App extends Component<Props, State> {
 
   private onFileDrop = ({ files }: FileDropEvent) => {
     if (!files || files.length === 0) return;
+    // In the bulk view every drop adds to the list. Elsewhere, several files
+    // at once open the bulk view, and a single file opens the editor.
+    if (this.state.view === 'bulk' || files.length > 1) {
+      this.openBulk(Array.from(files));
+      return;
+    }
     const file = files[0];
     this.openEditor();
     this.setState({ file });
@@ -84,6 +113,14 @@ export default class App extends Component<Props, State> {
   private onIntroPickFile = (file: File) => {
     this.openEditor();
     this.setState({ file });
+  };
+
+  private onIntroPickFiles = (files: File[]) => {
+    this.openBulk(files);
+  };
+
+  private onIntroBulk = () => {
+    this.openBulk([]);
   };
 
   private showSnack = (
@@ -95,35 +132,66 @@ export default class App extends Component<Props, State> {
   };
 
   private onPopState = () => {
-    this.setState({ isEditorOpen: location.pathname === ROUTE_EDITOR });
+    this.setState({ view: viewForPath(location.pathname) });
   };
 
-  private openEditor = () => {
-    if (this.state.isEditorOpen) return;
+  private openView(view: 'editor' | 'bulk') {
+    if (this.state.view === view) return;
     // Change path, but preserve query string.
-    const editorURL = new URL(location.href);
-    editorURL.pathname = ROUTE_EDITOR;
-    history.pushState(null, '', editorURL.href);
-    this.setState({ isEditorOpen: true });
+    const url = new URL(location.href);
+    url.pathname = view === 'editor' ? ROUTE_EDITOR : ROUTE_BULK;
+    // Going from one view straight to the other shouldn't stack up history
+    // entries, so "back" always returns to the start page.
+    if (this.state.view === 'intro') {
+      history.pushState(null, '', url.href);
+    } else {
+      history.replaceState(null, '', url.href);
+    }
+    this.setState({ view });
+  }
+
+  private openEditor = () => {
+    this.openView('editor');
+  };
+
+  private openBulk = (files: File[]) => {
+    this.openView('bulk');
+    this.setState({ bulkFiles: files });
   };
 
   render(
     {}: Props,
-    { file, isEditorOpen, Compress, awaitingShareTarget }: State,
+    { file, bulkFiles, view, Compress, Bulk, awaitingShareTarget }: State,
   ) {
-    const showSpinner = awaitingShareTarget || (isEditorOpen && !Compress);
+    const showSpinner =
+      awaitingShareTarget ||
+      (view === 'editor' && !Compress) ||
+      (view === 'bulk' && !Bulk);
 
     return (
       <div class={style.app}>
-        <file-drop onfiledrop={this.onFileDrop} class={style.drop}>
+        <file-drop onfiledrop={this.onFileDrop} class={style.drop} multiple>
           {showSpinner ? (
             <loading-spinner class={style.appLoader} />
-          ) : isEditorOpen ? (
+          ) : view === 'editor' ? (
             Compress && (
               <Compress file={file!} showSnack={this.showSnack} onBack={back} />
             )
+          ) : view === 'bulk' ? (
+            Bulk && (
+              <Bulk
+                files={bulkFiles}
+                showSnack={this.showSnack}
+                onBack={back}
+              />
+            )
           ) : (
-            <Intro onFile={this.onIntroPickFile} showSnack={this.showSnack} />
+            <Intro
+              onFile={this.onIntroPickFile}
+              onFiles={this.onIntroPickFiles}
+              onBulk={this.onIntroBulk}
+              showSnack={this.showSnack}
+            />
           )}
           <snack-bar ref={linkRef(this, 'snackbar')} />
         </file-drop>

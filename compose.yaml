@@ -1,0 +1,21 @@
+# Example deployment. Knautsch then runs on http://localhost:8080.
+#
+# Note: browsers only enable the fast multi-threaded codecs and offline support
+# on https:// origins (or localhost). Put a TLS-terminating reverse proxy in
+# front for anything else.
+services:
+  knautsch:
+    image: ghcr.io/joshlukas/knautsch:latest
+    # To build from this checkout instead of pulling the image:
+    # build: .
+    container_name: knautsch
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

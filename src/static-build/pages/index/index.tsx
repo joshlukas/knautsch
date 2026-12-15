@@ -27,30 +27,27 @@ interface Props {}
 const Index: FunctionalComponent<Props> = () => (
   <html lang="en">
     <head>
-      <title>Squoosh</title>
+      <title>Knautsch</title>
       <meta
         name="description"
-        content="Squoosh is the ultimate image optimizer that allows you to compress and compare images with different codecs in your browser."
+        content="Knautsch compresses, converts and resizes images right in your browser, one at a time or in bulk."
       />
       <meta name="twitter:card" content="summary" />
-      <meta name="twitter:site" content="@SquooshApp" />
-      <meta property="og:title" content="Squoosh" />
+      <meta property="og:title" content="Knautsch" />
       <meta property="og:type" content="website" />
-      <meta property="og:image" content={`${siteOrigin}${ogImage}`} />
-      <meta
-        property="og:image:secure_url"
-        content={`${siteOrigin}${ogImage}`}
-      />
+      {siteOrigin && (
+        <meta property="og:image" content={`${siteOrigin}${ogImage}`} />
+      )}
       <meta property="og:image:type" content="image/png" />
       <meta property="og:image:width" content="500" />
       <meta property="og:image:height" content="500" />
       <meta
         property="og:image:alt"
-        content="A cartoon of a hand squeezing an image file on a dark background."
+        content="Knautsch app icon"
       />
       <meta
         name="og:description"
-        content="Squoosh is the ultimate image optimizer that allows you to compress and compare images with different codecs in your browser."
+        content="Knautsch compresses, converts and resizes images right in your browser, one at a time or in bulk."
       />
       <meta
         name="viewport"
@@ -62,7 +59,7 @@ const Index: FunctionalComponent<Props> = () => (
       <link rel="apple-touch-icon" href={ogImage} />
       <meta name="theme-color" content="#ff3385" />
       <link rel="manifest" href="/manifest.json" />
-      <link rel="canonical" href={siteOrigin} />
+      {siteOrigin && <link rel="canonical" href={siteOrigin} />}
       <style
         dangerouslySetInnerHTML={{ __html: escapeStyleScriptContent(baseCss) }}
       />

@@ -1,38 +1,162 @@
-# [Squoosh]!
+# Knautsch
 
-[Squoosh] is an image compression web app that reduces image sizes through numerous formats.
+Knautsch komprimiert, konvertiert und verkleinert Bilder direkt im Browser –
+einzeln mit Vorher-Nachher-Vergleich oder im Stapel. Die Bilder verlassen den
+Rechner dabei nicht: Der Container liefert nur statische Dateien aus, die
+gesamte Verarbeitung läuft per WebAssembly im Browser.
 
-# Privacy
+Knautsch ist ein gepflegter Fork von
+[Squoosh](https://github.com/GoogleChromeLabs/squoosh) (Google Chrome Labs,
+Apache-2.0), dessen Entwicklung seit August 2024 ruht. Die Bedienung des
+Editors ist unverändert, bestehende Squoosh-Anleitungen und -Lernvideos passen
+also weiterhin.
 
-Squoosh does not send your image to a server. All image compression processes locally.
+## Was ist anders als bei Squoosh?
 
-However, Squoosh utilizes Google Analytics to collect the following:
+|                                      | Squoosh                                        | Knautsch                                   |
+| ------------------------------------ | ---------------------------------------------- | ------------------------------------------ |
+| Editor (Vergleich, Codecs, Optionen) | ✓                                              | ✓ unverändert                              |
+| Stapelverarbeitung                   | –                                              | ✓ **Bulk-Modus** mit ZIP-Download          |
+| Google Analytics                     | aktiv                                          | entfernt, keine externen Aufrufe           |
+| Build-Werkzeuge                      | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde          |
+| Container                            | kein offizielles Image                         | nginx ohne Root, Port 8080, strenge Header |
+| Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)     |
 
-- [Basic visitor data](https://support.google.com/analytics/answer/6004245?ref_topic=2919631).
-- The before and after image size value.
-- If Squoosh PWA, the type of Squoosh installation.
-- If Squoosh PWA, the installation time and date.
+Sichtbare Unterschiede in der Oberfläche: Name und Logo (ein neutraler
+Platzhalter statt des Squoosh-Logos), der Link „Bulk compress“ auf der
+Startseite und der Link „Licenses“ im Fuß.
 
-# Developing
+### Eigenes Logo einsetzen
 
-To develop for Squoosh:
+Das Logo ist bewusst ein Platzhalter. Zum Austauschen diese Dateien ersetzen
+und neu bauen:
 
-1. Clone the repository
-1. To install node packages, run:
-   ```sh
-   npm install
-   ```
-1. Then build the app by running:
-   ```sh
-   npm run build
-   ```
-1. After building, start the development server by running:
-   ```sh
-   npm run dev
-   ```
+- `src/shared/prerendered-app/Intro/imgs/logo-with-text.svg` – Logo mit
+  Schriftzug auf der Startseite
+- `src/shared/prerendered-app/Intro/imgs/logo.svg` und
+  `imgs/demos/icon-demo-logo.png` – das SVG-Beispielbild
+- `src/static-build/assets/icon-large.png`, `icon-large-maskable.png`
+  (je 1024 × 1024) und `favicon.ico` – App-Icons
 
-# Contributing
+## Bulk-Modus
 
-Squoosh is an open-source project that appreciates all community involvement. To contribute to the project, follow the [contribute guide](/CONTRIBUTING.md).
+1. Auf der Startseite **mehrere Bilder gleichzeitig** ablegen oder auswählen –
+   oder auf „Bulk compress“ klicken und dort Bilder bzw. einen ganzen Ordner
+   hinzufügen.
+2. Rechts einmal einstellen, was für alle Bilder gilt:
+   - **Resize**: längste Seite, Breite, Höhe, in einen Rahmen einpassen oder
+     Prozent. Das Seitenverhältnis bleibt erhalten; kleinere Bilder werden nur
+     auf Wunsch vergrößert.
+   - **Reduce palette** und **Compress**: dieselben Codecs und Optionen wie im
+     Editor (MozJPEG, WebP, AVIF, JPEG XL, OxiPNG …).
+   - **Keep original if not smaller**: Hat ein Bild schon das Zielformat und
+     wird nicht kleiner, bleibt die Originaldatei erhalten.
+3. **Start** – die Bilder werden parallel verarbeitet. Pro Datei stehen Maße,
+   Größe vorher/nachher und Ersparnis in der Liste.
+4. **Download all as ZIP** oder einzelne Dateien herunterladen. Bei Ordnern
+   bleibt die Unterordner-Struktur im ZIP erhalten.
 
-[squoosh]: https://squoosh.app
+Tipp: Einstellungen, die im Editor mit „Save side settings“ gespeichert wurden,
+lassen sich im Bulk-Modus mit „Use saved editor settings“ übernehmen. So kann
+man an einem Beispielbild die Qualität abstimmen und dann auf alle anwenden.
+
+Grenzen: Das ZIP wird im Arbeitsspeicher des Browsers gebaut und ist auf 4 GB
+und 65 535 Dateien begrenzt.
+
+## Betrieb mit Docker
+
+```sh
+docker run -d --name knautsch -p 8080:8080 ghcr.io/joshlukas/knautsch:latest
+```
+
+Oder mit der mitgelieferten [compose.yaml](compose.yaml), die den Container
+zusätzlich härtet (schreibgeschütztes Dateisystem, keine Capabilities):
+
+```sh
+docker compose up -d
+```
+
+Danach läuft Knautsch auf <http://localhost:8080>.
+
+- Der Container läuft als unprivilegierter Benutzer (UID 101) und lauscht auf
+  Port **8080**, nicht 80.
+- Es gibt keine Volumes, keine Datenbank und keine Umgebungsvariablen.
+- `GET /healthz` antwortet mit `200 ok`; ein Docker-Healthcheck ist eingebaut.
+
+### HTTPS
+
+Browser schalten die schnellen Multi-Thread-Codecs (`SharedArrayBuffer`) und
+den Offline-Modus nur auf `https://`-Adressen oder `localhost` frei. Über
+`http://<IP>:8080` im Netzwerk funktioniert Knautsch trotzdem, rechnet dann
+aber langsamer mit einem Thread. Für den Betrieb im Netz gehört daher ein
+Reverse Proxy mit TLS davor (Traefik, Caddy, nginx Proxy Manager …). Der Proxy
+darf die Header `Cross-Origin-Embedder-Policy` und
+`Cross-Origin-Opener-Policy` des Containers nicht entfernen.
+
+### Umstieg von einem Squoosh-Container
+
+1. Im Compose-File bzw. Stack das Image durch
+   `ghcr.io/joshlukas/knautsch:latest` ersetzen.
+2. Den Container-Port prüfen: Knautsch lauscht auf **8080**. Lautete die
+   Zuordnung bisher z. B. `"<host-port>:80"`, wird daraus
+   `"<host-port>:8080"`; bei einem Reverse Proxy
+   entsprechend den Ziel-Port anpassen.
+3. Neu deployen (`docker compose pull && docker compose up -d`).
+4. Squoosh hatte keine serverseitigen Daten, es muss nichts migriert werden.
+   Im Browser gespeicherte Seiteneinstellungen bleiben erhalten, solange die
+   Adresse dieselbe bleibt. Nach dem Wechsel einmal neu laden, damit der alte
+   Offline-Cache ersetzt wird.
+
+### Image selbst bauen
+
+```sh
+docker build -t knautsch .
+# optional, für absolute URLs in den Seiten-Metadaten:
+docker build --build-arg SITE_ORIGIN=https://bilder.example.com -t knautsch .
+```
+
+## Privacy
+
+Knautsch sendet keine Bilder und keine Nutzungsdaten an einen Server. Es gibt
+kein Tracking und keine Aufrufe fremder Adressen; die Content-Security-Policy
+des Containers erlaubt der Seite ausschließlich Verbindungen zur eigenen
+Adresse. Im Browser werden nur die eigenen Einstellungen (`localStorage`) und
+der Offline-Cache gespeichert.
+
+## Entwicklung
+
+Voraussetzung: Node.js 22 oder neuer (getestet mit 26).
+
+```sh
+npm ci
+npm run build   # erzeugt build/
+npm run serve   # Vorschau auf http://localhost:5000 mit den Headern des Containers
+npm test        # Unit-Tests des Bulk-Modus
+```
+
+Aufbau:
+
+- `src/client/lazy-app/Compress` – der Editor (von Squoosh übernommen)
+- `src/client/lazy-app/Bulk` – der Bulk-Modus
+- `src/features` – Codecs und Bildoperationen, `codecs/` – deren
+  WebAssembly-Builds samt Build-Skripten
+- `lib/` – die Rollup-Plugins des Builds
+- `docker/nginx.conf` – Webserver-Konfiguration des Images
+
+## Bekannte Einschränkungen
+
+- Die WebAssembly-Codecs sind die vorgefertigten Stände aus Squoosh (u. a.
+  MozJPEG 3.3.1, libavif 1.0.1 / libaom 3.7.0) und wurden noch nicht gegen
+  neuere Versionen der Bibliotheken neu gebaut. Sie laufen in der Sandbox des
+  Browsers und verarbeiten nur Bilder, die man selbst hineingibt.
+- Die Content-Security-Policy muss `'unsafe-inline'` und `'unsafe-eval'` für
+  Skripte erlauben (vorgerenderte Startseite, Emscripten-Bindings der Codecs).
+
+## Lizenz
+
+Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Knautsch ist
+ein unabhängiges Projekt und steht in keiner Verbindung zu Google.
+
+Die mitgelieferten Codecs stehen unter eigenen Lizenzen, siehe
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Wichtig bei Weitergabe:
+**libimagequant** („Reduce palette“) steht unter der **GPL-3.0-or-later**.

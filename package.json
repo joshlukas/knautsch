@@ -7,7 +7,8 @@
     "build": "rollup -c && node lib/move-output.mjs",
     "watch": "rollup -cw",
     "serve": "node lib/dev-server.mjs build",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"lib/**/*.mjs\" rollup.config.mjs"
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"lib/**/*.mjs\" rollup.config.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.1.2",
@@ -44,5 +45,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "description": "Browser-based image compressor with bulk mode, based on Squoosh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshlukas/knautsch.git"
   }
 }

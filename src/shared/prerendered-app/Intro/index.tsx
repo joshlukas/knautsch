@@ -46,7 +46,7 @@ const demos = [
   {
     description: 'SVG icon',
     size: '13KB',
-    filename: 'squoosh.svg',
+    filename: 'logo.svg',
     url: logo,
     iconUrl: logoIcon,
   },
@@ -56,7 +56,6 @@ const blobAnimImport =
   !__PRERENDER__ && matchMedia('(prefers-reduced-motion: reduce)').matches
     ? undefined
     : import('./blob-anim');
-const installButtonSource = 'introInstallButton-Purple';
 const supportsClipboardAPI =
   !__PRERENDER__ && navigator.clipboard && navigator.clipboard.read;
 
@@ -71,6 +70,10 @@ async function getImageClipboardItem(
 
 interface Props {
   onFile?: (file: File) => void;
+  /** Called when several files are picked at once. */
+  onFiles?: (files: File[]) => void;
+  /** Called when the bulk view is requested without files. */
+  onBulk?: () => void;
   showSnack?: SnackBarElement['showSnackbar'];
 }
 interface State {
@@ -119,14 +122,22 @@ export default class Intro extends Component<Props, State> {
 
   private onFileChange = (event: Event): void => {
     const fileInput = event.target as HTMLInputElement;
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
+    const files = fileInput.files ? Array.from(fileInput.files) : [];
+    if (files.length === 0) return;
     this.fileInput!.value = '';
-    this.props.onFile!(file);
+    if (files.length > 1 && this.props.onFiles) {
+      this.props.onFiles(files);
+      return;
+    }
+    this.props.onFile!(files[0]);
   };
 
   private onOpenClick = () => {
     this.fileInput!.click();
+  };
+
+  private onBulkClick = () => {
+    if (this.props.onBulk) this.props.onBulk();
   };
 
   private onDemoClick = async (index: number, event: Event) => {
@@ -148,14 +159,6 @@ export default class Intro extends Component<Props, State> {
 
     // Save the beforeinstallprompt event so it can be called later.
     this.setState({ beforeInstallEvent: event });
-
-    // Log the event.
-    const gaEventInfo = {
-      eventCategory: 'pwa-install',
-      eventAction: 'promo-shown',
-      nonInteraction: true,
-    };
-    ga('send', 'event', gaEventInfo);
   };
 
   private onInstallClick = async (event: Event) => {
@@ -171,15 +174,6 @@ export default class Intro extends Component<Props, State> {
 
     // Wait for the user to accept or dismiss the install prompt
     const { outcome } = await beforeInstallEvent.userChoice;
-    // Send the analytics data
-    const gaEventInfo = {
-      eventCategory: 'pwa-install',
-      eventAction: 'promo-clicked',
-      eventLabel: installButtonSource,
-      eventValue: outcome === 'accepted' ? 1 : 0,
-    };
-    ga('send', 'event', gaEventInfo);
-
     // If the prompt was dismissed, we aren't going to install via the button.
     if (outcome === 'dismissed') {
       this.installingViaButton = false;
@@ -189,13 +183,6 @@ export default class Intro extends Component<Props, State> {
   private onAppInstalled = () => {
     // We don't need the install button, if it's shown
     this.setState({ beforeInstallEvent: undefined });
-
-    // Don't log analytics if page is not visible
-    if (document.hidden) return;
-
-    // Try to get the install, if it's not set, use 'browser'
-    const source = this.installingViaButton ? installButtonSource : 'browser';
-    ga('send', 'event', 'pwa-install', 'installed', source);
 
     // Clear the install method property
     this.installingViaButton = false;
@@ -231,6 +218,7 @@ export default class Intro extends Component<Props, State> {
           class={style.hide}
           ref={linkRef(this, 'fileInput')}
           type="file"
+          multiple
           onChange={this.onFileChange}
         />
         <div class={style.main}>
@@ -244,7 +232,7 @@ export default class Intro extends Component<Props, State> {
             <img
               class={style.logo}
               src={logoWithText}
-              alt="Squoosh"
+              alt="Knautsch"
               width="539"
               height="162"
             />
@@ -293,6 +281,12 @@ export default class Intro extends Component<Props, State> {
                 ) : (
                   'Paste'
                 )}
+              </div>
+              <div class={style.bulkHint}>
+                Many images?{' '}
+                <button class={style.pasteBtn} onClick={this.onBulkClick}>
+                  Bulk compress
+                </button>
               </div>
             </div>
           </div>
@@ -357,7 +351,7 @@ export default class Intro extends Component<Props, State> {
                 <div class={style.infoTextWrapper}>
                   <h2 class={style.infoTitle}>Small</h2>
                   <p class={style.infoCaption}>
-                    Smaller images mean faster load times. Squoosh can reduce
+                    Smaller images mean faster load times. Knautsch can reduce
                     file size and maintain high quality.
                   </p>
                 </div>
@@ -409,7 +403,7 @@ export default class Intro extends Component<Props, State> {
                   <h2 class={style.infoTitle}>Secure</h2>
                   <p class={style.infoCaption}>
                     Worried about privacy? Images never leave your device since
-                    Squoosh does all the work locally.
+                    Knautsch does all the work locally.
                   </p>
                 </div>
                 <div class={style.infoImgWrapper}>
@@ -438,13 +432,19 @@ export default class Intro extends Component<Props, State> {
               <footer class={style.footerItems}>
                 <a
                   class={style.footerLink}
-                  href="https://github.com/GoogleChromeLabs/squoosh/blob/dev/README.md#privacy"
+                  href="https://github.com/joshlukas/knautsch#privacy"
                 >
                   Privacy
                 </a>
                 <a
+                  class={style.footerLink}
+                  href="/licenses/THIRD-PARTY-NOTICES.txt"
+                >
+                  Licenses
+                </a>
+                <a
                   class={style.footerLinkWithLogo}
-                  href="https://github.com/GoogleChromeLabs/squoosh"
+                  href="https://github.com/joshlukas/knautsch"
                 >
                   <img src={githubLogo} alt="" width="10" height="10" />
                   Source on Github
