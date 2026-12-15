@@ -3,6 +3,7 @@
 #include <emscripten/val.h>
 #include "avif/avif.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 
@@ -50,6 +51,9 @@ struct AvifOptions {
   // toggles AVIF_CHROMA_DOWNSAMPLING_SHARP_YUV
   bool enableSharpYUV;
 };
+
+// Keep in sync with PTHREAD_POOL_SIZE in helper.Makefile.
+#define MAX_ENCODER_THREADS 8
 
 thread_local const val Uint8Array = val::global("Uint8Array");
 
@@ -135,7 +139,11 @@ val encode(std::string buffer, int width, int height, AvifOptions options) {
     RETURN_NULL_IF(status != AVIF_RESULT_OK);
   }
 
-  encoder->maxThreads = emscripten_num_logical_cores();
+  // Colour and alpha are encoded by two libaom instances that each start up to
+  // maxThreads threads. The pthread pool (see helper.Makefile) is sized for
+  // that; a thread beyond the pool could never start, because this thread
+  // blocks until encoding is done.
+  encoder->maxThreads = std::min(emscripten_num_logical_cores(), MAX_ENCODER_THREADS);
   encoder->tileRowsLog2 = options.tileRowsLog2;
   encoder->tileColsLog2 = options.tileColsLog2;
   encoder->speed = options.speed;

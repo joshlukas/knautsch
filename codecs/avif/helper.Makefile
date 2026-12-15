@@ -41,6 +41,7 @@ $(OUT_JS): $(OUT_CPP) $(LIBAOM_OUT) $(CODEC_OUT)
 		$(CXXFLAGS) \
 		$(LDFLAGS) \
 		$(OUT_FLAGS) \
+		-s 'PTHREAD_POOL_SIZE=2*Math.min(navigator.hardwareConcurrency,8)+2' \
 		--bind \
 		-s ERROR_ON_UNDEFINED_SYMBOLS=0 \
 		-s ENVIRONMENT=$(ENVIRONMENT) \
