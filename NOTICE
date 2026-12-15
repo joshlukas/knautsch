@@ -23,7 +23,10 @@ Changes made to the original work (see the Git history for details):
     Apache License 2.0).
   - Moved logo, icons and colours into a replaceable theme folder
     (src/copy/theme).
+  - Rebuilt the JPEG, WebP, AVIF, JPEG XL, WebP 2 and QOI codecs from current
+    upstream versions; the JPEG XL wrappers in codecs/jxl were rewritten for
+    the public libjxl API, and the unused Node.js builds were removed.
   - Added a container image (Dockerfile, docker/nginx.conf) and CI workflows.
 
-The image codecs in codecs/ are third-party software under their own
+The image codecs in codecs/ contain third-party software under their own
 licenses. See THIRD-PARTY-NOTICES.md.

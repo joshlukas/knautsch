@@ -13,14 +13,15 @@ also weiterhin.
 
 ## Was ist anders als bei Squoosh?
 
-|                                      | Squoosh                                        | Knautsch                                   |
-| ------------------------------------ | ---------------------------------------------- | ------------------------------------------ |
-| Editor (Vergleich, Codecs, Optionen) | ✓                                              | ✓ unverändert                              |
-| Stapelverarbeitung                   | –                                              | ✓ **Bulk-Modus** mit ZIP-Download          |
-| Google Analytics                     | aktiv                                          | entfernt, keine externen Aufrufe           |
-| Build-Werkzeuge                      | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde          |
-| Container                            | kein offizielles Image                         | nginx ohne Root, Port 8080, strenge Header |
-| Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)     |
+|                                      | Squoosh                                        | Knautsch                                     |
+| ------------------------------------ | ---------------------------------------------- | -------------------------------------------- |
+| Editor (Vergleich, Codecs, Optionen) | ✓                                              | ✓ unverändert                                |
+| Stapelverarbeitung                   | –                                              | ✓ **Bulk-Modus** mit ZIP-Download            |
+| Google Analytics                     | aktiv                                          | entfernt, keine externen Aufrufe             |
+| Codecs                               | Stand 2021–2024                                | aktuelle Versionen, neu gebaut (siehe unten) |
+| Build-Werkzeuge                      | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde            |
+| Container                            | kein offizielles Image                         | nginx ohne Root, Port 8080, strenge Header   |
+| Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)       |
 
 Sichtbare Unterschiede in der Oberfläche: Name und Logo (ein neutraler
 Platzhalter, per [Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar), der Link „Bulk compress“ auf der
@@ -167,12 +168,21 @@ Aufbau:
 - `lib/` – die Rollup-Plugins des Builds
 - `docker/nginx.conf` – Webserver-Konfiguration des Images
 
+Die Codecs werden nicht bei jedem Build neu kompiliert, ihre
+WebAssembly-Dateien liegen im Repository. Der Workflow „Build codecs“
+(`.github/workflows/codecs.yml`) baut sie aus den in `codecs/*/Makefile`
+festgelegten Versionen und lädt das Ergebnis als Artefakt hoch; lokal geht das
+mit Docker über `codecs/build-cpp.sh`.
+
 ## Bekannte Einschränkungen
 
-- Die WebAssembly-Codecs sind die vorgefertigten Stände aus Squoosh (u. a.
-  MozJPEG 3.3.1, libavif 1.0.1 / libaom 3.7.0) und wurden noch nicht gegen
-  neuere Versionen der Bibliotheken neu gebaut. Sie laufen in der Sandbox des
-  Browsers und verarbeiten nur Bilder, die man selbst hineingibt.
+- Die Bildcodecs sind aus aktuellen Upstream-Versionen neu gebaut (MozJPEG
+  4.1.5, libwebp 1.6.0, libavif 1.4.2 mit libaom 3.15.3, libjxl 0.13.0, dazu
+  aktuelle Stände von WebP 2 und QOI). Noch auf dem Squoosh-Stand von 2024
+  sind OxiPNG 9.0 sowie die Bildoperationen Resize, hqx und „Reduce palette“;
+  ihre Rust-Toolchain muss für einen Neubau erst migriert werden. Alle Module
+  laufen in der Sandbox des Browsers und verarbeiten nur Bilder, die man
+  selbst hineingibt.
 - Die Content-Security-Policy muss `'unsafe-inline'` und `'unsafe-eval'` für
   Skripte erlauben (vorgerenderte Startseite, Emscripten-Bindings der Codecs).
 
