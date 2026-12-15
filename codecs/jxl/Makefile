@@ -3,6 +3,7 @@ CODEC_URL = https://github.com/libjxl/libjxl.git
 CODEC_VERSION = 5a7da83447212fe4900fc29ce97430b881caa67e
 CODEC_DIR = node_modules/jxl
 CODEC_BUILD_ROOT := $(CODEC_DIR)/build
+CODEC_ST_BUILD_DIR := $(CODEC_BUILD_ROOT)/st
 CODEC_MT_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt
 CODEC_MT_SIMD_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt-simd
 ENVIRONMENT = worker
@@ -19,11 +20,14 @@ all: $(OUT_JS)
 $(filter enc/%,$(OUT_JS)): enc/jxl_enc.cpp
 $(filter dec/%,$(OUT_JS)): dec/jxl_dec.cpp
 
-# For single-threaded build, we compile with threads enabled, but then just don't use them nor link them in.
-enc/jxl_enc.js enc/jxl_enc_mt.js dec/jxl_dec.js: CODEC_BUILD_DIR:=$(CODEC_MT_BUILD_DIR)
+# The single-threaded modules get their own libjxl build without thread support.
+# Linking them against the threaded build breaks thread-local storage in the
+# Embind runtime.
+enc/jxl_enc.js dec/jxl_dec.js: CODEC_BUILD_DIR:=$(CODEC_ST_BUILD_DIR)
+enc/jxl_enc_mt.js: CODEC_BUILD_DIR:=$(CODEC_MT_BUILD_DIR)
 enc/jxl_enc_mt_simd.js: CODEC_BUILD_DIR:=$(CODEC_MT_SIMD_BUILD_DIR)
 
-enc/jxl_enc.js dec/jxl_dec.js: $(CODEC_MT_BUILD_DIR)/lib/libjxl.a
+enc/jxl_enc.js dec/jxl_dec.js: $(CODEC_ST_BUILD_DIR)/lib/libjxl.a
 enc/jxl_enc_mt.js: $(CODEC_MT_BUILD_DIR)/lib/libjxl.a $(CODEC_MT_BUILD_DIR)/lib/libjxl_threads.a
 enc/jxl_enc_mt_simd.js: $(CODEC_MT_SIMD_BUILD_DIR)/lib/libjxl.a $(CODEC_MT_SIMD_BUILD_DIR)/lib/libjxl_threads.a
 
@@ -48,7 +52,7 @@ $(OUT_JS):
 		$(filter %.cpp,$+) \
 		$(CODEC_BUILD_DIR)/lib/libjxl.a \
 		$(CODEC_BUILD_DIR)/lib/libjxl_cms.a \
-		$(CODEC_BUILD_DIR)/lib/libjxl_threads.a \
+		$(if $(findstring _mt,$@),$(CODEC_BUILD_DIR)/lib/libjxl_threads.a) \
 		$(CODEC_BUILD_DIR)/third_party/highway/libhwy.a \
 		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlienc.a \
 		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlidec.a \
@@ -59,6 +63,8 @@ $(OUT_JS):
 
 %/lib/libjxl_threads.a: %/lib/libjxl.a
 	@true
+
+$(CODEC_ST_BUILD_DIR)/Makefile: CMAKE_FLAGS+=-DJPEGXL_ENABLE_WASM_THREADS=0
 
 # Enable SIMD on a SIMD build.
 $(CODEC_MT_SIMD_BUILD_DIR)/Makefile: CXXFLAGS+=-msimd128
@@ -98,5 +104,6 @@ $(CODEC_DIR)/CMakeLists.txt:
 clean:
 	$(RM) $(OUT_JS) $(OUT_WASM) $(OUT_WORKER)
 	$(MAKE) -C $(CODEC_BUILD_DIR) clean
+	$(MAKE) -C $(CODEC_ST_BUILD_DIR) clean
 	$(MAKE) -C $(CODEC_MT_BUILD_DIR) clean
 	$(MAKE) -C $(CODEC_MT_SIMD_BUILD_DIR) clean
