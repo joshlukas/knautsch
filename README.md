@@ -172,17 +172,17 @@ Die Codecs werden nicht bei jedem Build neu kompiliert, ihre
 WebAssembly-Dateien liegen im Repository. Der Workflow „Build codecs“
 (`.github/workflows/codecs.yml`) baut sie aus den in `codecs/*/Makefile`
 festgelegten Versionen und lädt das Ergebnis als Artefakt hoch; lokal geht das
-mit Docker über `codecs/build-cpp.sh`.
+mit Docker über `codecs/build-cpp.sh` bzw. `codecs/build-rust.sh`.
 
 ## Bekannte Einschränkungen
 
-- Die Bildcodecs sind aus aktuellen Upstream-Versionen neu gebaut (MozJPEG
-  4.1.5, libwebp 1.6.0, libavif 1.4.2 mit libaom 3.15.3, libjxl 0.13.0, dazu
-  aktuelle Stände von WebP 2 und QOI). Noch auf dem Squoosh-Stand von 2024
-  sind OxiPNG 9.0 sowie die Bildoperationen Resize, hqx und „Reduce palette“;
-  ihre Rust-Toolchain muss für einen Neubau erst migriert werden. Alle Module
-  laufen in der Sandbox des Browsers und verarbeiten nur Bilder, die man
-  selbst hineingibt.
+- Codecs und Bildoperationen sind aus aktuellen Upstream-Versionen neu gebaut
+  (MozJPEG 4.1.5, libwebp 1.6.0, libavif 1.4.2 mit libaom 3.15.3, libjxl
+  0.13.0, OxiPNG 10.2.1, resize 0.8.9, dazu aktuelle Stände von WebP 2 und
+  QOI). Unverändert ist nur „Reduce palette“ (libimagequant 2.12.1): Neuere
+  Versionen sind eine Neuentwicklung in Rust mit anderer Schnittstelle. Alle
+  Module laufen in der Sandbox des Browsers und verarbeiten nur Bilder, die
+  man selbst hineingibt.
 - Die Content-Security-Policy muss `'unsafe-inline'` und `'unsafe-eval'` für
   Skripte erlauben (vorgerenderte Startseite, Emscripten-Bindings der Codecs).
 

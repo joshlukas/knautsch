@@ -1,15 +1,18 @@
 {
   "name": "squoosh-resize",
+  "type": "module",
   "collaborators": [
     "Surma <surma@surma.link>"
   ],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "files": [
     "squoosh_resize_bg.wasm",
     "squoosh_resize.js",
     "squoosh_resize.d.ts"
   ],
-  "module": "squoosh_resize.js",
+  "main": "squoosh_resize.js",
   "types": "squoosh_resize.d.ts",
-  "sideEffects": false
+  "sideEffects": [
+    "./snippets/*"
+  ]
 }

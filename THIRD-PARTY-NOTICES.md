@@ -3,7 +3,8 @@
 Knautsch itself is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`).
 It ships the following third-party components, compiled to WebAssembly or
 bundled as JavaScript. The codecs marked "rebuilt" were compiled for Knautsch
-from the listed upstream versions with Emscripten 3.1.57 (workflow
+from the listed upstream versions with Emscripten 3.1.57 or, for the Rust
+modules, current Rust and wasm-pack 0.15 (workflow
 `.github/workflows/codecs.yml`). The others are the prebuilt binaries of
 Squoosh (commit e8d35e0, August 2024). All build scripts are in `codecs/`.
 
@@ -21,10 +22,10 @@ available under `/licenses/` (for example `/licenses/imagequant.txt`).
 | [libjxl](https://github.com/libjxl/libjxl)                     | 0.13.0 (rebuilt), with its bundled Highway, Brotli and skcms | JPEG XL encoding and decoding                             | BSD-3-Clause (Highway: Apache-2.0 or BSD-3-Clause, Brotli: MIT, skcms: BSD-3-Clause) — `jxl.txt` |
 | [libwebp2](https://chromium.googlesource.com/codecs/libwebp2/) | commit e6df9b0 (rebuilt)                                     | WebP 2 encoding and decoding                              | Apache-2.0 — `wp2.txt`                                                                           |
 | [QOI](https://github.com/phoboslab/qoi)                        | commit ffb2d2c (rebuilt)                                     | QOI encoding and decoding                                 | MIT — `qoi.txt`                                                                                  |
-| [OxiPNG](https://github.com/shssoichiro/oxipng)                | 9.0 (Squoosh build)                                          | PNG optimisation                                          | MIT — `oxipng.txt`                                                                               |
+| [OxiPNG](https://github.com/shssoichiro/oxipng)                | 10.2.1 (rebuilt)                                             | PNG optimisation                                          | MIT — `oxipng.txt`                                                                               |
 | [libimagequant](https://github.com/ImageOptim/libimagequant)   | 2.12.1 (Squoosh build)                                       | "Reduce palette"                                          | **GPL-3.0-or-later** — `imagequant.txt`                                                          |
-| [resize](https://github.com/PistonDevelopers/resize)           | 0.5.5 (Squoosh build)                                        | Resizing                                                  | MIT — `resize.txt`                                                                               |
-| [hqx](https://github.com/CryZe/wasmboy-rs)                     | 0.1.3 (Squoosh build)                                        | Pixel-art upscaling                                       | Apache-2.0 — `hqx.txt`                                                                           |
+| [resize](https://github.com/PistonDevelopers/resize)           | 0.8.9 (rebuilt)                                              | Resizing                                                  | MIT — `resize.txt`                                                                               |
+| [hqx](https://github.com/CryZe/wasmboy-rs)                     | 0.1.3 (rebuilt)                                              | Pixel-art upscaling                                       | Apache-2.0 — `hqx.txt`                                                                           |
 
 ### Note on libimagequant (GPL)
 
@@ -48,6 +49,11 @@ and `codecs/imagequant` before building.
 | [pointer-tracker](https://github.com/GoogleChromeLabs/pointer-tracker)         | Apache-2.0 |
 | [file-drop-element](https://github.com/GoogleChromeLabs/file-drop)             | Apache-2.0 |
 | [wasm-feature-detect](https://github.com/GoogleChromeLabs/wasm-feature-detect) | Apache-2.0 |
+
+The Rust modules additionally contain libdeflate (MIT, used by OxiPNG) and Rust
+crates such as rayon, wasm-bindgen-rayon, indexmap and rgb, licensed under MIT
+and/or Apache-2.0; the exact versions are in the `Cargo.lock` files in
+`codecs/`.
 
 Emscripten and wasm-bindgen runtime code that is part of the compiled codecs is
 licensed under MIT (Emscripten: MIT or University of Illinois/NCSA) and
