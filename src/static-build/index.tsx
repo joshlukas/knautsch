@@ -14,8 +14,6 @@ import { h } from 'preact';
 
 import { renderPage, writeFiles } from './utils';
 import IndexPage from './pages/index';
-import * as iconLargeMaskable from 'img-url:static-build/assets/icon-large-maskable.png';
-import * as iconLarge from 'img-url:static-build/assets/icon-large.png';
 import dedent from 'dedent';
 import { lookup as lookupMime } from 'mime-types';
 
@@ -39,16 +37,13 @@ const toOutput: Output = {
     orientation: 'any',
     background_color: '#fff',
     theme_color: '#ff3385',
+    // Served from /theme/ so deployments can replace them.
     icons: [
+      { src: '/theme/icon.png', type: 'image/png', sizes: '1024x1024' },
       {
-        src: iconLarge.default,
-        type: lookupMime(iconLarge.default),
-        sizes: manifestSize(iconLarge),
-      },
-      {
-        src: iconLargeMaskable.default,
-        type: lookupMime(iconLargeMaskable.default),
-        sizes: manifestSize(iconLargeMaskable),
+        src: '/theme/icon-maskable.png',
+        type: 'image/png',
+        sizes: '1024x1024',
         purpose: 'maskable',
       },
     ],

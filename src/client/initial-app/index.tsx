@@ -22,3 +22,12 @@ async function main() {
 
 main();
 
+// Let the browser UI follow the accent colour of the theme (/theme/theme.css).
+{
+  const accent = getComputedStyle(document.documentElement)
+    .getPropertyValue('--pink')
+    .trim();
+  const meta = document.querySelector('meta[name="theme-color"]');
+  // Wide-gamut values aren't understood everywhere, plain ones are.
+  if (meta && /^(#|rgb)/.test(accent)) meta.setAttribute('content', accent);
+}

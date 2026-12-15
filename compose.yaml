@@ -12,6 +12,9 @@ services:
     restart: unless-stopped
     ports:
       - '8080:8080'
+    # Own logo, colours and fonts (see README, "Theme"):
+    # volumes:
+    #   - ./themes-local/my-theme:/usr/share/nginx/html/theme:ro
     read_only: true
     tmpfs:
       - /tmp

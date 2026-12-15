@@ -15,8 +15,9 @@ import { h, FunctionalComponent } from 'preact';
 import baseCss from 'css:./base.css';
 import initialCss from 'initial-css:';
 import { allSrc } from 'client-bundle:client/initial-app';
-import favicon from 'url:static-build/assets/favicon.ico';
-import ogImage from 'url:static-build/assets/icon-large-maskable.png';
+// Logo, icons and colours come from /theme/, which deployments can replace.
+const favicon = '/theme/favicon.ico';
+const ogImage = '/theme/icon-maskable.png';
 import { escapeStyleScriptContent, siteOrigin } from 'static-build/utils';
 import Intro from 'shared/prerendered-app/Intro';
 import snackbarCss from 'css:../../../shared/custom-els/snack-bar/styles.css';
@@ -39,12 +40,9 @@ const Index: FunctionalComponent<Props> = () => (
         <meta property="og:image" content={`${siteOrigin}${ogImage}`} />
       )}
       <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:width" content="500" />
-      <meta property="og:image:height" content="500" />
-      <meta
-        property="og:image:alt"
-        content="Knautsch app icon"
-      />
+      <meta property="og:image:width" content="1024" />
+      <meta property="og:image:height" content="1024" />
+      <meta property="og:image:alt" content="Knautsch app icon" />
       <meta
         name="og:description"
         content="Knautsch compresses, converts and resizes images right in your browser, one at a time or in bulk."
@@ -56,7 +54,7 @@ const Index: FunctionalComponent<Props> = () => (
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <link rel="shortcut icon" href={favicon} />
-      <link rel="apple-touch-icon" href={ogImage} />
+      <link rel="apple-touch-icon" href="/theme/icon.png" />
       <meta name="theme-color" content="#ff3385" />
       <link rel="manifest" href="/manifest.json" />
       {siteOrigin && <link rel="canonical" href={siteOrigin} />}
@@ -68,6 +66,7 @@ const Index: FunctionalComponent<Props> = () => (
           __html: escapeStyleScriptContent(initialCss),
         }}
       />
+      <link rel="stylesheet" href="/theme/theme.css" />
     </head>
     <body>
       <div id="app">

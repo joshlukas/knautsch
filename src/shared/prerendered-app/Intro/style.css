@@ -39,7 +39,8 @@
 
 .logo {
   transform: translate(-1%, 0);
-  width: 189px;
+  width: var(--logo-width, 189px);
+  max-width: 80vw;
   height: auto;
 }
 

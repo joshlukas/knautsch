@@ -23,20 +23,8 @@ also weiterhin.
 | Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)     |
 
 Sichtbare Unterschiede in der Oberfläche: Name und Logo (ein neutraler
-Platzhalter statt des Squoosh-Logos), der Link „Bulk compress“ auf der
+Platzhalter, per [Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar), der Link „Bulk compress“ auf der
 Startseite und der Link „Licenses“ im Fuß.
-
-### Eigenes Logo einsetzen
-
-Das Logo ist bewusst ein Platzhalter. Zum Austauschen diese Dateien ersetzen
-und neu bauen:
-
-- `src/shared/prerendered-app/Intro/imgs/logo-with-text.svg` – Logo mit
-  Schriftzug auf der Startseite
-- `src/shared/prerendered-app/Intro/imgs/logo.svg` und
-  `imgs/demos/icon-demo-logo.png` – das SVG-Beispielbild
-- `src/static-build/assets/icon-large.png`, `icon-large-maskable.png`
-  (je 1024 × 1024) und `favicon.ico` – App-Icons
 
 ## Bulk-Modus
 
@@ -80,7 +68,8 @@ Danach läuft Knautsch auf <http://localhost:8080>.
 
 - Der Container läuft als unprivilegierter Benutzer (UID 101) und lauscht auf
   Port **8080**, nicht 80.
-- Es gibt keine Volumes, keine Datenbank und keine Umgebungsvariablen.
+- Es gibt keine Datenbank und keine Umgebungsvariablen; ein Volume ist nur
+  für ein eigenes Theme nötig.
 - `GET /healthz` antwortet mit `200 ok`; ein Docker-Healthcheck ist eingebaut.
 
 ### HTTPS
@@ -106,6 +95,41 @@ darf die Header `Cross-Origin-Embedder-Policy` und
    Im Browser gespeicherte Seiteneinstellungen bleiben erhalten, solange die
    Adresse dieselbe bleibt. Nach dem Wechsel einmal neu laden, damit der alte
    Offline-Cache ersetzt wird.
+
+### Theme: eigenes Logo, Farben und Schriften
+
+Logo, Icons und Farben liegen im Ordner `/theme/` der Seite und lassen sich
+ohne Neubau austauschen. Das Image bringt ein neutrales Standard-Theme mit
+Platzhalter-Logo mit. Für ein eigenes Erscheinungsbild einen Ordner mit diesen
+fünf Dateien anlegen und über das eingebaute Theme mounten:
+
+| Datei               | Zweck                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `theme.css`         | Farben und Schriften (CSS-Variablen, siehe Kommentare in der [Vorlage](src/copy/theme/theme.css)) |
+| `logo.svg`          | Logo auf der Startseite, beliebiges Seitenverhältnis                                              |
+| `favicon.ico`       | Symbol im Browser-Tab                                                                             |
+| `icon.png`          | App-Icon, 1024 × 1024                                                                             |
+| `icon-maskable.png` | App-Icon mit Sicherheitsrand, 1024 × 1024                                                         |
+
+```yaml
+services:
+  knautsch:
+    image: ghcr.io/joshlukas/knautsch:latest
+    volumes:
+      - ./mein-theme:/usr/share/nginx/html/theme:ro
+```
+
+Schriftdateien können ebenfalls in den Ordner gelegt und in `theme.css` per
+`@font-face` eingebunden werden. Am einfachsten kopiert man
+`src/copy/theme/` als Ausgangspunkt. Zum Ausprobieren ohne Container:
+
+```sh
+THEME_DIR=./mein-theme npm run serve
+```
+
+Der Ordner `themes-local/` in diesem Repository ist per `.gitignore`
+ausgeschlossen und für solche privaten Themes gedacht. Marken, Logos und
+Hausschriften gehören nicht ins Repository.
 
 ### Image selbst bauen
 

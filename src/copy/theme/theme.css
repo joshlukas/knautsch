@@ -1,0 +1,38 @@
+/*
+ * Theme of this Knautsch instance.
+ *
+ * Everything under /theme/ can be replaced without rebuilding: mount your own
+ * folder over it (see README, "Theme"). A theme folder holds:
+ *
+ *   theme.css          this file
+ *   logo.svg           logo on the start page (any aspect ratio)
+ *   favicon.ico        browser tab icon
+ *   icon.png           app icon, 1024 x 1024
+ *   icon-maskable.png  app icon with safe zone, 1024 x 1024
+ *
+ * The colours below are the defaults. Uncomment and change what you need.
+ * Use the selector `html:root` so the theme wins over the built-in styles.
+ */
+
+/*
+html:root {
+  --pink: #ff3385;       accent: start page blob, left options panel, Start button
+  --hot-pink: #ff0066;   stronger accent: hover and active states
+  --blue: #5fb4e4;       second accent: right options panel, download buttons
+  --deep-blue: #0099ff;  start page wave, focus rings
+  --light-blue: #76c8ff;
+  --dim-blue: #0a7bcc;
+  --dark-text: #142630;  text on the blue accent
+  --logo-width: 189px;   width of logo.svg on the start page
+}
+
+Fonts can be loaded from this folder as well:
+
+@font-face {
+  font-family: 'My Font';
+  src: url('my-font.woff2') format('woff2');
+}
+html:root body {
+  font-family: 'My Font', sans-serif;
+}
+*/

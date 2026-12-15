@@ -5,6 +5,7 @@ import {
   cacheBasics,
   cacheAdditionalProcessors,
   serveShareTarget,
+  networkOrCache,
 } from './util';
 import { get } from 'idb-keyval';
 import { shouldCacheDynamically } from './to-cache';
@@ -14,7 +15,8 @@ declare var self: ServiceWorkerGlobalScope;
 
 const versionedCache = 'static-' + VERSION;
 const dynamicCache = 'dynamic';
-const expectedCaches = [versionedCache, dynamicCache];
+const themeCache = 'theme';
+const expectedCaches = [versionedCache, dynamicCache, themeCache];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -54,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   // Don't care about other-origin URLs
   if (url.origin !== location.origin) return;
 
-  if (url.pathname === '/editor') {
+  if (url.pathname === '/editor' || url.pathname === '/bulk') {
     event.respondWith(Response.redirect('/'));
     return;
   }
@@ -70,6 +72,13 @@ self.addEventListener('fetch', (event) => {
 
   // We only care about GET from here on in.
   if (event.request.method !== 'GET') return;
+
+  // The theme can change without a new build, so it's fetched fresh and the
+  // cached copy is only used offline.
+  if (url.pathname.startsWith('/theme/')) {
+    networkOrCache(event, themeCache);
+    return;
+  }
 
   if (shouldCacheDynamically(url.pathname)) {
     cacheOrNetworkAndCache(event, dynamicCache);

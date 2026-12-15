@@ -43,6 +43,30 @@ export function cacheOrNetworkAndCache(
   );
 }
 
+export function networkOrCache(event: FetchEvent, cacheName: string): void {
+  event.respondWith(
+    (async function () {
+      const { request } = event;
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const responseToCache = response.clone();
+          event.waitUntil(
+            caches
+              .open(cacheName)
+              .then((cache) => cache.put(request, responseToCache)),
+          );
+        }
+        return response;
+      } catch (err) {
+        const cachedResponse = await caches.match(request);
+        if (cachedResponse) return cachedResponse;
+        throw err;
+      }
+    })(),
+  );
+}
+
 export function serveShareTarget(event: FetchEvent): void {
   const dataPromise = event.request.formData();
 

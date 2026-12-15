@@ -21,6 +21,8 @@ Changes made to the original work (see the Git history for details):
   - lib/omt-plugin.mjs is a modified copy of
     @surma/rollup-plugin-off-main-thread 2.2.3 (Copyright 2018 Google Inc.,
     Apache License 2.0).
+  - Moved logo, icons and colours into a replaceable theme folder
+    (src/copy/theme).
   - Added a container image (Dockerfile, docker/nginx.conf) and CI workflows.
 
 The image codecs in codecs/ are third-party software under their own
