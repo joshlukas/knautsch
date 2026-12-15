@@ -34,9 +34,7 @@ export CXXFLAGS += -Wno-deprecated-declarations
 # Compile multithreaded wrappers with -pthread.
 enc/jxl_enc_mt.js enc/jxl_enc_mt_simd.js: CXXFLAGS+=-pthread
 
-# Only the public API is used. The link step takes every static library of the
-# libjxl build (jxl, jxl_cms, jxl_threads, brotli, highway), whose names and
-# locations differ between libjxl versions.
+# Only the public API is used.
 $(OUT_JS):
 	$(CXX) \
 		$(CXXFLAGS) \
@@ -48,7 +46,13 @@ $(OUT_JS):
 		-s EXPORT_ES6=1 \
 		-o $@ \
 		$(filter %.cpp,$+) \
-		$$(find $(CODEC_BUILD_DIR) -name '*.a' | sort)
+		$(CODEC_BUILD_DIR)/lib/libjxl.a \
+		$(CODEC_BUILD_DIR)/lib/libjxl_cms.a \
+		$(CODEC_BUILD_DIR)/lib/libjxl_threads.a \
+		$(CODEC_BUILD_DIR)/third_party/highway/libhwy.a \
+		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlienc.a \
+		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlidec.a \
+		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlicommon.a
 
 %/lib/libjxl.a: %/Makefile
 	$(MAKE) -C $(<D)
