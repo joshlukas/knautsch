@@ -1,10 +1,10 @@
-CODEC_URL := https://github.com/mozilla/mozjpeg/archive/v3.3.1.tar.gz
+CODEC_URL := https://github.com/mozilla/mozjpeg/archive/refs/tags/v4.1.5.tar.gz
 CODEC_DIR := node_modules/mozjpeg
-CODEC_OUT_RELATIVE := .libs/libjpeg.a rdswitch.o
-CODEC_OUT := $(addprefix $(CODEC_DIR)/, $(CODEC_OUT_RELATIVE))
+CODEC_BUILD_DIR := $(CODEC_DIR)/build
+CODEC_OUT := $(CODEC_BUILD_DIR)/libjpeg.a $(CODEC_BUILD_DIR)/rdswitch.o
 ENVIRONMENT = worker
 
-OUT_JS := enc/mozjpeg_enc.js enc/mozjpeg_node_enc.js dec/mozjpeg_node_dec.js
+OUT_JS := enc/mozjpeg_enc.js
 OUT_WASM := $(OUT_JS:.js=.wasm)
 
 .PHONY: all clean
@@ -13,13 +13,11 @@ all: $(OUT_JS)
 
 # Define dependencies for all variations of build artifacts.
 $(filter enc/%,$(OUT_JS)): enc/mozjpeg_enc.cpp
-$(filter dec/%,$(OUT_JS)): dec/mozjpeg_dec.cpp
-
-enc/mozjpeg_node_enc.js dec/mozjpeg_node_dec.js: ENVIRONMENT = node
 
 %.js: $(CODEC_OUT)
 	$(CXX) \
 		-I $(CODEC_DIR) \
+		-I $(CODEC_BUILD_DIR) \
 		${CXXFLAGS} \
 		${LDFLAGS} \
 		--bind \
@@ -28,34 +26,34 @@ enc/mozjpeg_node_enc.js dec/mozjpeg_node_dec.js: ENVIRONMENT = node
 		-o $@ \
 		$+
 
-# This one is a bit special: there is no rule for .libs/libjpeg.a
-#  so we use libjpeg.la which implicitly builds that one instead.
-$(CODEC_DIR)/.libs/libjpeg.a: $(CODEC_DIR)/Makefile
-	$(MAKE) -C $(CODEC_DIR) libjpeg.la
+$(CODEC_BUILD_DIR)/libjpeg.a: $(CODEC_BUILD_DIR)/Makefile
+	$(MAKE) -C $(CODEC_BUILD_DIR) jpeg-static
 
-$(CODEC_DIR)/rdswitch.o: $(CODEC_DIR)/Makefile
-	$(MAKE) -C $(CODEC_DIR) rdswitch.o
+# rdswitch.c belongs to the cjpeg tool, not to the library. The encoder uses its
+# helpers for quantisation tables and sampling factors.
+$(CODEC_BUILD_DIR)/rdswitch.o: $(CODEC_BUILD_DIR)/Makefile
+	$(CC) ${CFLAGS} -I $(CODEC_DIR) -I $(CODEC_BUILD_DIR) -c $(CODEC_DIR)/rdswitch.c -o $@
 
-$(CODEC_DIR)/Makefile: $(CODEC_DIR)/configure
-	cd $(CODEC_DIR) && ./configure \
-		--disable-shared \
-		--without-turbojpeg \
-		--without-simd \
-		--without-arith-enc \
-		--without-arith-dec \
-		--with-build-date=squoosh
-		# ^ If not provided with a dummy value, MozJPEG includes a build date in the
-		# binary as part of the version string, making binaries different each time.
+$(CODEC_BUILD_DIR)/Makefile: $(CODEC_DIR)/CMakeLists.txt
+	emcmake cmake \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DENABLE_SHARED=0 \
+		-DENABLE_STATIC=1 \
+		-DWITH_SIMD=0 \
+		-DWITH_TURBOJPEG=0 \
+		-DWITH_ARITH_ENC=0 \
+		-DWITH_ARITH_DEC=0 \
+		-DPNG_SUPPORTED=0 \
+		-DBUILD=knautsch \
+		-B $(CODEC_BUILD_DIR) \
+		$(CODEC_DIR)
+		# ^ Without a fixed BUILD value, MozJPEG puts the build date into the
+		# binary, making binaries different each time.
 
-$(CODEC_DIR)/configure: $(CODEC_DIR)/configure.ac
-	cd $(CODEC_DIR) && autoreconf -iv
-
-$(CODEC_DIR)/configure.ac: $(CODEC_DIR)
-
-$(CODEC_DIR):
-	mkdir -p $@
-	curl -sL $(CODEC_URL) | tar xz --strip 1 -C $@
+$(CODEC_DIR)/CMakeLists.txt:
+	mkdir -p $(CODEC_DIR)
+	curl -sL $(CODEC_URL) | tar xz --strip 1 -C $(CODEC_DIR)
 
 clean:
 	$(RM) $(OUT_JS) $(OUT_WASM)
-	$(MAKE) -C $(CODEC_DIR) clean
+	$(MAKE) -C $(CODEC_BUILD_DIR) clean

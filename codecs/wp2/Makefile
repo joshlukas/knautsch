@@ -1,4 +1,4 @@
-CODEC_URL = https://chromium.googlesource.com/codecs/libwebp2/+archive/413df7caeca5013fa9a51401660f7efd8572e0ae.tar.gz
+CODEC_URL = https://chromium.googlesource.com/codecs/libwebp2/+archive/e6df9b079d6a54f8f97226a40de78d57f18b7293.tar.gz
 CODEC_DIR = node_modules/wp2
 CODEC_BUILD_ROOT := $(CODEC_DIR)/build
 CODEC_BASELINE_BUILD_DIR := $(CODEC_BUILD_ROOT)/baseline
@@ -6,7 +6,7 @@ CODEC_MT_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt
 CODEC_MT_SIMD_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt-simd
 ENVIRONMENT = worker
 
-OUT_JS = enc/wp2_enc.js enc/wp2_enc_mt.js enc/wp2_enc_mt_simd.js dec/wp2_dec.js enc/wp2_node_enc.js dec/wp2_node_dec.js
+OUT_JS = enc/wp2_enc.js enc/wp2_enc_mt.js enc/wp2_enc_mt_simd.js dec/wp2_dec.js
 OUT_WASM := $(OUT_JS:.js=.wasm)
 OUT_WORKER := $(OUT_JS:.js=.worker.js)
 
@@ -17,8 +17,7 @@ all: $(OUT_JS)
 # Define dependencies for all variations of build artifacts.
 $(filter enc/%,$(OUT_JS)): enc/wp2_enc.o
 $(filter dec/%,$(OUT_JS)): dec/wp2_dec.o
-enc/wp2_enc.js dec/wp2_dec.js enc/wp2_node_enc.js dec/wp2_node_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebp2.a
-enc/wp2_node_enc.js dec/wp2_node_dec.js: ENVIRONMENT = node
+enc/wp2_enc.js dec/wp2_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebp2.a
 enc/wp2_enc_mt.js: $(CODEC_MT_BUILD_DIR)/libwebp2.a
 enc/wp2_enc_mt_simd.js: $(CODEC_MT_SIMD_BUILD_DIR)/libwebp2.a
 # Link multithreaded builds with -pthread.

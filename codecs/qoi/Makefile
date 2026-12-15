@@ -1,4 +1,4 @@
-CODEC_URL = https://github.com/phoboslab/qoi/archive/8d35d93cdca85d2868246c2a8a80a1e2c16ba2a8.tar.gz
+CODEC_URL = https://github.com/phoboslab/qoi/archive/ffb2d2cb74a1de60819b21b939f7209aa53e91c1.tar.gz
 
 CODEC_DIR = node_modules/qoi
 CODEC_BUILD_DIR:= $(CODEC_DIR)/build

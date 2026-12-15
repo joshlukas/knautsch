@@ -1,0 +1,45 @@
+name: Build codecs
+
+# Rebuilds the WebAssembly codecs in codecs/ from source. The results are
+# uploaded as artifacts; committing them is a deliberate, separate step.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codecs-*']
+    paths:
+      - 'codecs/**'
+      - '.github/workflows/codecs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cpp:
+    name: ${{ matrix.codec }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        codec: [avif, jxl, mozjpeg, webp, wp2, qoi]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build toolchain image
+        run: docker build -t knautsch-cpp - < codecs/cpp.Dockerfile
+      - name: Remove previous build results
+        run: find "codecs/${{ matrix.codec }}" \( -name '*.wasm' -o -name '*.worker.js' \) -delete
+      - name: Build
+        run: docker run --rm -v "$PWD/codecs/${{ matrix.codec }}:/src" knautsch-cpp
+      - name: List results
+        run: find "codecs/${{ matrix.codec }}" -path '*/node_modules' -prune -o \( -name '*.wasm' -o -name '*.js' \) -type f -printf '%s %p\n'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codec-${{ matrix.codec }}
+          if-no-files-found: error
+          path: |
+            codecs/${{ matrix.codec }}/enc/*.js
+            codecs/${{ matrix.codec }}/enc/*.wasm
+            codecs/${{ matrix.codec }}/dec/*.js
+            codecs/${{ matrix.codec }}/dec/*.wasm
