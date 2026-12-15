@@ -29,7 +29,7 @@ jobs:
       - name: Build toolchain image
         run: docker build -t knautsch-cpp - < codecs/cpp.Dockerfile
       - name: Remove previous build results
-        run: find "codecs/${{ matrix.codec }}" \( -name '*.wasm' -o -name '*.worker.js' \) -delete
+        run: find "codecs/${{ matrix.codec }}" \( -name '*.wasm' -o -name '*.worker.js' -o -name '*.worker.mjs' \) -delete
       - name: Build
         run: docker run --rm -v "$PWD/codecs/${{ matrix.codec }}:/src" knautsch-cpp
       - name: List results
@@ -40,6 +40,7 @@ jobs:
           if-no-files-found: error
           path: |
             codecs/${{ matrix.codec }}/enc/*.js
+            codecs/${{ matrix.codec }}/enc/*.mjs
             codecs/${{ matrix.codec }}/enc/*.wasm
             codecs/${{ matrix.codec }}/dec/*.js
             codecs/${{ matrix.codec }}/dec/*.wasm
