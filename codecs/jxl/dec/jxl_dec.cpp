@@ -10,8 +10,6 @@
 
 using namespace emscripten;
 
-thread_local const val Uint8ClampedArray = val::global("Uint8ClampedArray");
-thread_local const val ImageData = val::global("ImageData");
 
 // R, G, B, A
 #define COMPONENTS_PER_PIXEL 4
@@ -67,6 +65,9 @@ val decode(std::string data) {
                                                          component_count));
   EXPECT_EQ(JXL_DEC_FULL_IMAGE, JxlDecoderProcessInput(dec.get()));
 
+  // See the encoder for why these are not thread_local globals.
+  val Uint8ClampedArray = val::global("Uint8ClampedArray");
+  val ImageData = val::global("ImageData");
   return ImageData.new_(
       Uint8ClampedArray.new_(typed_memory_view(component_count, byte_pixels.get())), info.xsize,
       info.ysize);

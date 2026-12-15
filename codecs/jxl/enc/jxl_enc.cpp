@@ -14,7 +14,6 @@
 
 using namespace emscripten;
 
-thread_local const val Uint8Array = val::global("Uint8Array");
 
 struct JXLOptions {
   int effort;
@@ -137,7 +136,10 @@ val encode(std::string image, int width, int height, JXLOptions options) {
   RETURN_NULL_IF(status != JXL_ENC_SUCCESS);
 
   size_t size = next_out - output.data();
-  return Uint8Array.new_(typed_memory_view(size, output.data()));
+  // Looked up here rather than in a thread_local global: the single-threaded
+  // build links libraries compiled with thread support, and its thread-local
+  // storage is not set up reliably.
+  return val::global("Uint8Array").new_(typed_memory_view(size, output.data()));
 }
 
 EMSCRIPTEN_BINDINGS(my_module) {
