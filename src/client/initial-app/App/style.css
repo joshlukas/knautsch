@@ -66,3 +66,47 @@
   --size: 225px;
   --stroke-width: 26px;
 }
+
+/* Language switch on the start page. Neutral colours, so it works on any
+   theme background. */
+.lang-switch {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 1.1rem;
+}
+
+.lang-button {
+  composes: unbutton from global;
+  min-width: 34px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: bold;
+  line-height: 1;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+}
+
+.lang-active {
+  composes: lang-button;
+  background: #fff;
+  color: #000;
+
+  &:hover {
+    background: #fff;
+  }
+}

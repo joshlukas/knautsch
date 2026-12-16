@@ -17,6 +17,7 @@ also weiterhin.
 | ------------------------------------ | ---------------------------------------------- | -------------------------------------------- |
 | Editor (Vergleich, Codecs, Optionen) | ✓                                              | ✓ unverändert                                |
 | Stapelverarbeitung                   | –                                              | ✓ **Bulk-Modus** mit ZIP-Download            |
+| Sprache                              | Englisch                                       | Deutsch und Englisch, umschaltbar            |
 | Google Analytics                     | aktiv                                          | entfernt, keine externen Aufrufe             |
 | Codecs                               | Stand 2021–2024                                | aktuelle Versionen, neu gebaut (siehe unten) |
 | Build-Werkzeuge                      | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde            |
@@ -29,6 +30,17 @@ der Link „Bulk compress“ und der Link „Licenses“ im Fuß. Die Startseite
 genau einen Bildschirm: Beispielbilder und Infotexte von Squoosh entfallen, es
 wird nicht gescrollt. Das regelt das Theme; ein eigenes Theme kann es anders
 halten.
+
+## Sprache
+
+Die Oberfläche gibt es auf Deutsch und Englisch. Auf der Startseite steht oben
+links ein Umschalter „DE | EN“. Vorgabe ist die Sprache des Browsers, die Wahl
+wird im Browser gemerkt. Im englischen Modus entspricht die Oberfläche
+wortgleich Squoosh und damit vorhandenen Anleitungen und Lernvideos.
+
+Die Komponenten selbst sind englisch geschrieben. Die Übersetzung wird auf die
+dargestellten Texte angewendet (`src/client/i18n`); eine weitere Sprache ist
+eine Wörterbuch-Datei nach dem Muster von `de.ts`.
 
 ## Bulk-Modus
 

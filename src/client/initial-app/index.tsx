@@ -10,6 +10,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { start as startI18n } from 'client/i18n';
 import { h, render } from 'preact';
 import App from './App';
 
@@ -20,6 +21,8 @@ async function main() {
   render(<App />, root);
 }
 
+// Translate what is on the page already, then everything the app renders.
+startI18n();
 main();
 
 // Let the browser UI follow the accent colour of the theme (/theme/theme.css).

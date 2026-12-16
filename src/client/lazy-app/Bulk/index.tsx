@@ -726,7 +726,7 @@ export default class Bulk extends Component<Props, State> {
 
     return (
       <li class={style.item} key={item.id}>
-        <div class={style.itemName} title={item.path}>
+        <div class={style.itemName} title={item.path} data-i18n-skip>
           {item.path}
         </div>
         <div class={style.itemDimensions}>{dimensions}</div>

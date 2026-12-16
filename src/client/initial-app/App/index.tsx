@@ -11,6 +11,7 @@ import 'file-drop-element';
 import 'shared/custom-els/snack-bar';
 import Intro from 'shared/prerendered-app/Intro';
 import 'shared/custom-els/loading-spinner';
+import { Lang, getLang, languages, setLang } from 'client/i18n';
 
 const ROUTE_EDITOR = '/editor';
 const ROUTE_BULK = '/bulk';
@@ -39,6 +40,7 @@ interface State {
   /** The latest batch of files for the bulk view. */
   bulkFiles: File[];
   view: View;
+  lang: Lang;
   Compress?: typeof import('client/lazy-app/Compress').default;
   Bulk?: typeof import('client/lazy-app/Bulk').default;
 }
@@ -49,6 +51,7 @@ export default class App extends Component<Props, State> {
       'share-target',
     ),
     view: 'intro',
+    lang: getLang(),
     file: undefined,
     bulkFiles: [],
     Compress: undefined,
@@ -131,6 +134,12 @@ export default class App extends Component<Props, State> {
     return this.snackbar.showSnackbar(message, options);
   };
 
+  private onLangClick = (event: Event) => {
+    const lang = (event.currentTarget as HTMLButtonElement).value as Lang;
+    setLang(lang);
+    this.setState({ lang });
+  };
+
   private onPopState = () => {
     this.setState({ view: viewForPath(location.pathname) });
   };
@@ -161,7 +170,7 @@ export default class App extends Component<Props, State> {
 
   render(
     {}: Props,
-    { file, bulkFiles, view, Compress, Bulk, awaitingShareTarget }: State,
+    { file, bulkFiles, view, lang, Compress, Bulk, awaitingShareTarget }: State,
   ) {
     const showSpinner =
       awaitingShareTarget ||
@@ -192,6 +201,21 @@ export default class App extends Component<Props, State> {
               onBulk={this.onIntroBulk}
               showSnack={this.showSnack}
             />
+          )}
+          {view === 'intro' && !showSpinner && (
+            <div class={style.langSwitch} data-i18n-skip>
+              {languages.map(({ id, label, name }) => (
+                <button
+                  class={id === lang ? style.langActive : style.langButton}
+                  value={id}
+                  title={name}
+                  aria-pressed={id === lang}
+                  onClick={this.onLangClick}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
           <snack-bar ref={linkRef(this, 'snackbar')} />
         </file-drop>
