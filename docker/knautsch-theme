@@ -225,6 +225,8 @@ use() {
   mkdir -p "$STATE_DIR"
   if [ -d "$THEMES_DIR" ] && [ -w "$THEMES_DIR" ]; then
     echo "$name" >"$THEMES_DIR/active"
+    # Written as the container user; keep it editable for admins on the server.
+    chmod a+rw "$THEMES_DIR/active" 2>/dev/null || true
     rm -f "$STATE_DIR/active"
   else
     if [ -f "$THEMES_DIR/active" ]; then
