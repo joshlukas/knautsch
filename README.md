@@ -81,10 +81,6 @@ eine Wörterbuch-Datei nach dem Muster von `de.ts`.
 4. **Download all as ZIP** oder einzelne Dateien herunterladen. Bei Ordnern
    bleibt die Unterordner-Struktur im ZIP erhalten.
 
-Tipp: Einstellungen, die im Editor mit „Save side settings“ gespeichert wurden,
-lassen sich im Bulk-Modus mit „Use saved editor settings“ übernehmen. So kann
-man an einem Beispielbild die Qualität abstimmen und dann auf alle anwenden.
-
 Grenzen: Das ZIP wird im Arbeitsspeicher des Browsers gebaut und ist auf 4 GB
 und 65 535 Dateien begrenzt.
 
