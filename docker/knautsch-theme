@@ -1,0 +1,250 @@
+#!/bin/sh
+#
+# Theme management for the Knautsch container.
+#
+# Themes are ZIP files in a folder on the server (mounted at /themes). Exactly
+# one of them is active. Which one is decided on the server only; the web app
+# has no way to change it:
+#
+#   1. the file "active" in the themes folder (one line: the theme name), or
+#   2. the environment variable KNAUTSCH_THEME, or
+#   3. the built-in theme.
+#
+# A theme named "bright" is the file /themes/bright.zip. It contains theme.css,
+# logo.svg, favicon.ico, icon.png and icon-maskable.png, plus optional fonts
+# and images, either at the top level or in one folder.
+#
+# Commands (run with: docker exec <container> knautsch-theme <command>):
+#
+#   list          show the available themes and mark the active one
+#   use <name>    switch to a theme ("default" for the built-in one)
+#   status        show what is active and why
+#   apply         unpack and activate the selected theme (done at start)
+#   watch         re-apply whenever the selection or the ZIP file changes
+
+set -eu
+
+THEMES_DIR="${KNAUTSCH_THEMES_DIR:-/themes}"
+STATE_DIR="${KNAUTSCH_STATE_DIR:-/tmp/knautsch}"
+BUILTIN_DIR="${KNAUTSCH_BUILTIN_THEME:-/usr/share/nginx/html/theme}"
+INTERVAL="${KNAUTSCH_THEME_INTERVAL:-5}"
+MAX_ZIP_KB=51200
+
+LINK="$STATE_DIR/theme"
+REQUIRED="theme.css logo.svg favicon.ico icon.png icon-maskable.png"
+
+log() { echo "knautsch-theme: $*"; }
+fail() { echo "knautsch-theme: $*" >&2; exit 1; }
+
+valid_name() {
+  case "$1" in
+    '' | .* | *[!A-Za-z0-9._-]*) return 1 ;;
+  esac
+  return 0
+}
+
+list_names() {
+  [ -d "$THEMES_DIR" ] || return 0
+  for zip in "$THEMES_DIR"/*.zip; do
+    [ -f "$zip" ] || continue
+    name="$(basename "$zip" .zip)"
+    if valid_name "$name"; then echo "$name"; fi
+  done
+}
+
+# Prints "<name> <source>"; the name is "default" for the built-in theme.
+selection() {
+  for file in "$THEMES_DIR/active" "$STATE_DIR/active"; do
+    if [ -f "$file" ]; then
+      name="$(head -n 1 "$file" | tr -d ' \t\r\n')"
+      if [ -n "$name" ]; then
+        echo "$name $file"
+        return 0
+      fi
+    fi
+  done
+  if [ -n "${KNAUTSCH_THEME:-}" ]; then
+    echo "$KNAUTSCH_THEME KNAUTSCH_THEME"
+  else
+    echo "default built-in"
+  fi
+}
+
+# Changes whenever the selection or the selected ZIP file changes.
+signature() {
+  name="$(selection | cut -d' ' -f1)"
+  zip="$THEMES_DIR/$name.zip"
+  if [ "$name" != default ] && [ -f "$zip" ]; then
+    echo "$name $(stat -c '%Y-%s' "$zip")"
+  else
+    echo "$name -"
+  fi
+}
+
+point_link_to() {
+  ln -s "$1" "$LINK.new.$$"
+  # Atomic: requests see either the old or the new theme, never half of one.
+  mv -T "$LINK.new.$$" "$LINK"
+}
+
+activate_builtin() {
+  point_link_to "$BUILTIN_DIR"
+}
+
+# Unpacks $1.zip into a fresh folder and prints that folder. Only plain files
+# with known extensions are taken over; anything else in the archive is ignored.
+unpack() {
+  name="$1"
+  zip="$THEMES_DIR/$name.zip"
+  [ -f "$zip" ] || { log "theme \"$name\" not found ($zip)" >&2; return 1; }
+
+  size_kb="$(du -k "$zip" | cut -f1)"
+  if [ "$size_kb" -gt "$MAX_ZIP_KB" ]; then
+    log "theme \"$name\" is larger than $((MAX_ZIP_KB / 1024)) MB, ignored" >&2
+    return 1
+  fi
+
+  work="$STATE_DIR/unpack.$$"
+  rm -rf "$work"
+  mkdir -p "$work"
+  if ! unzip -q -o "$zip" -d "$work" >/dev/null 2>&1; then
+    log "theme \"$name\" could not be unpacked" >&2
+    rm -rf "$work"
+    return 1
+  fi
+
+  # The files may sit at the top level or in a single folder.
+  root="$work"
+  if [ ! -f "$root/theme.css" ]; then
+    for dir in "$work"/*/; do
+      if [ -f "${dir}theme.css" ]; then
+        root="${dir%/}"
+        break
+      fi
+    done
+  fi
+
+  for file in $REQUIRED; do
+    if [ ! -f "$root/$file" ] || [ -L "$root/$file" ]; then
+      log "theme \"$name\" has no $file, ignored" >&2
+      rm -rf "$work"
+      return 1
+    fi
+  done
+
+  out="$STATE_DIR/themes/$name.$(date +%s).$$"
+  mkdir -p "$out"
+  for file in "$root"/*; do
+    # No folders, no links, nothing hidden.
+    [ -f "$file" ] && [ ! -L "$file" ] || continue
+    case "$(basename "$file")" in
+      *.css | *.svg | *.ico | *.png | *.jpg | *.jpeg | *.webp | *.avif | *.gif | \
+        *.woff | *.woff2 | *.ttf | *.otf | *.txt)
+        cp "$file" "$out/"
+        ;;
+    esac
+  done
+  chmod 755 "$out"
+  chmod 644 "$out"/*
+  rm -rf "$work"
+  echo "$out"
+}
+
+apply() {
+  mkdir -p "$STATE_DIR/themes"
+  set -- $(selection)
+  name="$1"
+  source="$2"
+  current="$(signature)"
+
+  if [ "$name" = default ]; then
+    activate_builtin
+    log "active theme: built-in"
+  elif ! valid_name "$name"; then
+    log "invalid theme name \"$name\" (from $source), keeping the current theme" >&2
+    [ -e "$LINK" ] || activate_builtin
+  elif out="$(unpack "$name")"; then
+    previous="$(readlink "$LINK" 2>/dev/null || true)"
+    point_link_to "$out"
+    log "active theme: $name (from $source)"
+    # Remove what earlier switches unpacked.
+    for dir in "$STATE_DIR"/themes/*; do
+      [ "$dir" = "$out" ] || [ "$dir" = "$previous" ] || rm -rf "$dir"
+    done
+  else
+    log "keeping the current theme" >&2
+    [ -e "$LINK" ] || activate_builtin
+  fi
+
+  echo "$current" >"$STATE_DIR/applied"
+}
+
+watch() {
+  while true; do
+    sleep "$INTERVAL"
+    if [ "$(signature)" != "$(cat "$STATE_DIR/applied" 2>/dev/null || true)" ]; then
+      apply || true
+    fi
+  done
+}
+
+status() {
+  set -- $(selection)
+  echo "Selected:  $1 (from $2)"
+  target="$(readlink "$LINK" 2>/dev/null || true)"
+  case "$target" in
+    "$BUILTIN_DIR") echo "Served:    built-in theme" ;;
+    '') echo "Served:    nothing yet (run: knautsch-theme apply)" ;;
+    *) echo "Served:    $(basename "$target" | sed -E 's/\.[0-9]+\.[0-9]+$//')" ;;
+  esac
+  echo "Themes in: $THEMES_DIR"
+}
+
+list() {
+  active="$(selection | cut -d' ' -f1)"
+  found=0
+  for name in default $(list_names); do
+    if [ "$name" = "$active" ]; then echo "* $name"; else echo "  $name"; fi
+    found=$((found + 1))
+  done
+  [ "$found" -gt 1 ] || echo "(no ZIP files in $THEMES_DIR)"
+}
+
+use() {
+  name="${1:-}"
+  [ -n "$name" ] || fail "usage: knautsch-theme use <name>"
+  if [ "$name" != default ]; then
+    valid_name "$name" || fail "invalid theme name \"$name\""
+    [ -f "$THEMES_DIR/$name.zip" ] || fail "no such theme: $THEMES_DIR/$name.zip"
+    # Only switch to a theme that can actually be used.
+    mkdir -p "$STATE_DIR/themes"
+    out="$(unpack "$name")" || fail "theme \"$name\" is not usable, nothing changed"
+    rm -rf "$out"
+  fi
+
+  mkdir -p "$STATE_DIR"
+  if [ -d "$THEMES_DIR" ] && [ -w "$THEMES_DIR" ]; then
+    echo "$name" >"$THEMES_DIR/active"
+    rm -f "$STATE_DIR/active"
+  else
+    if [ -f "$THEMES_DIR/active" ]; then
+      fail "$THEMES_DIR is read-only and has an \"active\" file: change that file on the server."
+    fi
+    echo "$name" >"$STATE_DIR/active"
+    log "$THEMES_DIR is read-only: the choice lasts until the container is recreated."
+    log "To keep it, write the name into the file \"active\" in the themes folder on the server."
+  fi
+  apply
+}
+
+case "${1:-}" in
+  apply) apply ;;
+  watch) watch ;;
+  status) status ;;
+  list) list ;;
+  use) use "${2:-}" ;;
+  *)
+    sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac

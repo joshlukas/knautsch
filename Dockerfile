@@ -26,6 +26,10 @@ LABEL org.opencontainers.image.title="Knautsch" \
       org.opencontainers.image.licenses="Apache-2.0 AND GPL-3.0-or-later AND BSD-3-Clause AND BSD-2-Clause AND MIT"
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Theme management: applies the selected theme at start and keeps watching the
+# themes folder. See README, "Theme".
+COPY --chmod=755 docker/knautsch-theme /usr/local/bin/knautsch-theme
+COPY --chmod=755 docker/40-knautsch-theme.sh /docker-entrypoint.d/40-knautsch-theme.sh
 COPY --from=build /app/build /usr/share/nginx/html
 
 EXPOSE 8080

@@ -69,8 +69,8 @@ Danach läuft Knautsch auf <http://localhost:8080>.
 
 - Der Container läuft als unprivilegierter Benutzer (UID 101) und lauscht auf
   Port **8080**, nicht 80.
-- Es gibt keine Datenbank und keine Umgebungsvariablen; ein Volume ist nur
-  für ein eigenes Theme nötig.
+- Es gibt keine Datenbank. Ein Volume und die Variable `KNAUTSCH_THEME` sind
+  nur für eigene Themes nötig.
 - `GET /healthz` antwortet mit `200 ok`; ein Docker-Healthcheck ist eingebaut.
 
 ### HTTPS
@@ -99,37 +99,75 @@ darf die Header `Cross-Origin-Embedder-Policy` und
 
 ### Theme: eigenes Logo, Farben und Schriften
 
-Logo, Icons und Farben liegen im Ordner `/theme/` der Seite und lassen sich
-ohne Neubau austauschen. Das Image bringt ein neutrales Standard-Theme mit
-Platzhalter-Logo mit. Für ein eigenes Erscheinungsbild einen Ordner mit diesen
-fünf Dateien anlegen und über das eingebaute Theme mounten:
+Logo, Icons, Farben und Schriften bilden ein Theme. Das Image bringt ein
+neutrales Standard-Theme mit Platzhalter-Logo mit. Eigene Themes sind
+ZIP-Dateien in einem Ordner auf dem Server; es können beliebig viele dort
+liegen, aktiv ist immer genau eins.
 
-| Datei               | Zweck                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `theme.css`         | Farben und Schriften (CSS-Variablen, siehe Kommentare in der [Vorlage](src/copy/theme/theme.css)) |
-| `logo.svg`          | Logo auf der Startseite, beliebiges Seitenverhältnis                                              |
-| `favicon.ico`       | Symbol im Browser-Tab                                                                             |
-| `icon.png`          | App-Icon, 1024 × 1024                                                                             |
-| `icon-maskable.png` | App-Icon mit Sicherheitsrand, 1024 × 1024                                                         |
+**Umgeschaltet wird nur auf dem Server.** Die Web-Oberfläche hat dafür weder
+eine Einstellung noch eine Schnittstelle, Besucher können das Theme also nicht
+ändern. Der Themes-Ordner selbst ist über den Webserver nicht erreichbar.
+
+Ein Theme `mein-theme.zip` enthält diese Dateien, direkt oder in einem
+Unterordner:
+
+| Datei               | Zweck                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `theme.css`         | Farben und Schriften (CSS-Variablen, siehe Kommentare in der [Vorlage](src/copy/theme/theme.css))         |
+| `logo.svg`          | Logo auf der Startseite, beliebiges Seitenverhältnis                                                      |
+| `favicon.ico`       | Symbol im Browser-Tab                                                                                     |
+| `icon.png`          | App-Icon, 1024 × 1024                                                                                     |
+| `icon-maskable.png` | App-Icon mit Sicherheitsrand, 1024 × 1024                                                                 |
+| optional            | Schriften (`.woff2`, `.woff`, `.ttf`, `.otf`) und Bilder, die `theme.css` per relativer Adresse einbindet |
+
+Am einfachsten kopiert man `src/copy/theme/` als Ausgangspunkt und packt den
+Ordner als ZIP. Andere Dateitypen im ZIP werden ignoriert, ein ZIP ohne die
+fünf Pflichtdateien wird abgelehnt.
+
+Den Ordner mit den ZIP-Dateien nach `/themes` mounten:
 
 ```yaml
 services:
   knautsch:
     image: ghcr.io/joshlukas/knautsch:latest
+    environment:
+      KNAUTSCH_THEME: mein-theme # Vorgabe; ohne Angabe gilt das Standard-Theme
     volumes:
-      - ./mein-theme:/usr/share/nginx/html/theme:ro
+      - ./themes:/themes
 ```
 
-Schriftdateien können ebenfalls in den Ordner gelegt und in `theme.css` per
-`@font-face` eingebunden werden. Am einfachsten kopiert man
-`src/copy/theme/` als Ausgangspunkt. Zum Ausprobieren ohne Container:
+Welches Theme aktiv ist, bestimmt in dieser Reihenfolge:
+
+1. die Datei `active` im Themes-Ordner (eine Zeile mit dem Namen, also dem
+   Dateinamen ohne `.zip`),
+2. die Umgebungsvariable `KNAUTSCH_THEME`,
+3. sonst das eingebaute Standard-Theme (Name `default`).
+
+Umschalten im laufenden Betrieb, ohne Neustart:
+
+```sh
+docker exec knautsch knautsch-theme list           # vorhandene Themes, * = aktiv
+docker exec knautsch knautsch-theme use mein-theme # umschalten
+docker exec knautsch knautsch-theme use default    # zurück zum Standard
+docker exec knautsch knautsch-theme status
+```
+
+`use` schreibt die Datei `active`; dafür muss der Themes-Ordner für den
+Container beschreibbar sein (er läuft als UID 101). Genauso gut kann man die
+Datei auf dem Server selbst ändern, etwa mit
+`echo mein-theme > themes/active`. Der Container prüft den Ordner alle fünf
+Sekunden und übernimmt eine geänderte Auswahl oder eine ausgetauschte
+ZIP-Datei von selbst. Besucher sehen das neue Theme beim nächsten Laden der
+Seite.
+
+Zum Ausprobieren eines entpackten Themes ohne Container:
 
 ```sh
 THEME_DIR=./mein-theme npm run serve
 ```
 
 Der Ordner `themes-local/` in diesem Repository ist per `.gitignore`
-ausgeschlossen und für solche privaten Themes gedacht. Marken, Logos und
+ausgeschlossen und für private Themes gedacht. Marken, Logos und
 Hausschriften gehören nicht ins Repository.
 
 ### Image selbst bauen

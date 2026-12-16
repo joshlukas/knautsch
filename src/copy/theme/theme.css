@@ -1,8 +1,8 @@
 /*
  * Theme of this Knautsch instance.
  *
- * Everything under /theme/ can be replaced without rebuilding: mount your own
- * folder over it (see README, "Theme"). A theme folder holds:
+ * This is the built-in theme. Own themes are ZIP files in the themes folder of
+ * the server and are switched there (see README, "Theme"). A theme holds:
  *
  *   theme.css          this file
  *   logo.svg           logo on the start page (any aspect ratio)

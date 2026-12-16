@@ -84,5 +84,40 @@ jobs:
           curl -fsS -I "http://127.0.0.1:8080/$wasm" | grep -qi '^content-type: application/wasm'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/bulk)" = "301"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/_headers)" = "404"
+      - name: Check ZIP themes and switching
+        run: |
+          set -euxo pipefail
+          docker rm -f knautsch
+          mkdir -p themes work/demo
+          cp src/copy/theme/* work/demo/
+          echo '/* demo-theme-marker */' >> work/demo/theme.css
+          (cd work/demo && zip -q ../../themes/demo.zip *)
+          printf 'not a zip' > themes/broken.zip
+          chmod 777 themes
+          docker run -d --name knautsch -p 8080:8080 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            -e KNAUTSCH_THEME=demo -v "$PWD/themes:/themes" knautsch:test
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/healthz && break
+            sleep 1
+          done
+          css() { curl -fsS http://127.0.0.1:8080/theme/theme.css; }
+          # Selected through the environment variable.
+          css | grep -q demo-theme-marker
+          curl -fsS -I http://127.0.0.1:8080/theme/theme.css | grep -qi '^content-security-policy: '
+          curl -fsS -o /dev/null http://127.0.0.1:8080/theme/logo.svg
+          docker exec knautsch knautsch-theme list | grep -q '^\* demo'
+          # Switched with the command.
+          docker exec knautsch knautsch-theme use default
+          ! css | grep -q demo-theme-marker
+          # A broken theme is refused and nothing changes.
+          ! docker exec knautsch knautsch-theme use broken
+          ! css | grep -q demo-theme-marker
+          # Switched by editing the file on the server; picked up by the watcher.
+          echo demo > themes/active
+          sleep 8
+          css | grep -q demo-theme-marker
+          # The themes folder itself is not reachable from the web.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/themes/demo.zip)" = "404"
       - if: always()
         run: docker logs knautsch
