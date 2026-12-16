@@ -36,3 +36,59 @@ html:root body {
   font-family: 'My Font', sans-serif;
 }
 */
+
+/* ------------------------------------------------------------------------
+ * Start page: exactly one screen, no scrolling and no demo images.
+ * The info sections are left out; the footer links stay as a bar at the bottom.
+ * ------------------------------------------------------------------------ */
+
+html:root [class*='_intro_'] {
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr) max-content;
+}
+
+html:root [class*='_demos-container_'],
+html:root [class*='_bottom-wave_'],
+html:root [class*='_intro_'] > section {
+  display: none;
+}
+
+html:root [class*='_intro_'] > [class*='_main_'] {
+  min-height: 0;
+  align-content: center;
+}
+
+html:root [class*='_logo-container_'] {
+  margin: 0 0 1rem;
+}
+
+/* The drop area shrinks on short screens. */
+html:root [class*='_load-img-content_'] {
+  --size: min(36rem, 100vw, calc(100vh - 19rem));
+  --size: min(36rem, 100vw, calc(100dvh - 19rem));
+}
+
+html:root [class*='_intro_'] > footer {
+  position: relative;
+  padding-top: 0;
+  background: transparent;
+}
+
+html:root [class*='_footer-padding_'] {
+  padding: 0.9em 2em;
+}
+
+/* Links in one row on narrow screens, too. */
+html:root [class*='_footer-items_'] {
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+}
+
+@media (min-width: 480px) {
+  html:root [class*='_footer-items_'] {
+    justify-content: end;
+    gap: 4rem;
+  }
+}

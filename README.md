@@ -24,8 +24,11 @@ also weiterhin.
 | Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)       |
 
 Sichtbare Unterschiede in der Oberfläche: Name und Logo (ein neutraler
-Platzhalter, per [Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar), der Link „Bulk compress“ auf der
-Startseite und der Link „Licenses“ im Fuß.
+Platzhalter, per [Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar),
+der Link „Bulk compress“ und der Link „Licenses“ im Fuß. Die Startseite füllt
+genau einen Bildschirm: Beispielbilder und Infotexte von Squoosh entfallen, es
+wird nicht gescrollt. Das regelt das Theme; ein eigenes Theme kann es anders
+halten.
 
 ## Bulk-Modus
 
