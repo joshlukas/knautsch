@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "knautsch",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "license": "Apache-2.0",
   "scripts": {
     "build": "rollup -c && node lib/move-output.mjs",
@@ -17,6 +17,7 @@
     "@rollup/plugin-terser": "^1.1.0",
     "@types/mime-types": "^3.0.1",
     "@types/node": "^26.6.12",
+    "ag-psd": "^34.2.6",
     "comlink": "^4.4.2",
     "cssnano": "^10.1.1",
     "dedent": "^1.7.2",
@@ -26,6 +27,7 @@
     "idb-keyval": "^6.3.0",
     "image-size": "^2.3.0",
     "json5": "^2.2.3",
+    "libheif-js": "^1.23.7",
     "linkstate": "^2.0.1",
     "lodash.camelcase": "^4.3.0",
     "magic-string": "^1.5.0",

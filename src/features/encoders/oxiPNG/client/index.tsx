@@ -30,6 +30,7 @@ export class Options extends Component<Props, {}> {
     const options: EncodeOptions = {
       level: inputFieldValueAsNumber(form.level),
       interlace: this.props.options.interlace,
+      keepTransparency: inputFieldChecked(form.keepTransparency, true),
     };
     this.props.onChange(options);
   };
@@ -37,6 +38,14 @@ export class Options extends Component<Props, {}> {
   render({ options }: Props) {
     return (
       <form class={style.optionsSection} onSubmit={preventDefault}>
+        <label class={style.optionToggle}>
+          Keep transparency
+          <Checkbox
+            name="keepTransparency"
+            checked={options.keepTransparency !== false}
+            onChange={this.onChange}
+          />
+        </label>
         <div class={style.optionOneCell}>
           <Range
             name="level"

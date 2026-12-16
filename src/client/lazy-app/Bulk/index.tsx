@@ -93,7 +93,7 @@ interface ProcessResult {
 }
 
 const imageExtensionRe =
-  /\.(jpe?g|jfif|png|apng|gif|webp|avif|jxl|qoi|bmp|svg|tiff?|ico|heic|heif)$/i;
+  /\.(jpe?g|jfif|png|apng|gif|webp|avif|jxl|qoi|bmp|svg|tiff?|ico|heic|heif|hif|psd|psb)$/i;
 
 function looksLikeImage(file: File): boolean {
   return file.type.startsWith('image/') || imageExtensionRe.test(file.name);
@@ -125,18 +125,25 @@ async function processFile(
 
   let data = decoded;
 
+  if (settings.rotate !== 0) {
+    data = await workerBridge.rotate(signal, data, { rotate: settings.rotate });
+    // A rotated SVG is resized as pixels.
+    vectorImage = undefined;
+  }
+  const rotated = data;
+
   if (settings.resize.enabled) {
     const { width, height } = targetSize(
-      decoded.width,
-      decoded.height,
+      rotated.width,
+      rotated.height,
       settings.resize,
     );
 
-    if (width !== decoded.width || height !== decoded.height) {
+    if (width !== rotated.width || height !== rotated.height) {
       const source: SourceImage = {
         file,
-        decoded,
-        preprocessed: decoded,
+        decoded: rotated,
+        preprocessed: rotated,
         vectorImage,
       };
       const options: ResizeOptions = vectorImage
@@ -165,10 +172,16 @@ async function processFile(
     file.type === encoderMap[settings.encoderState.type].meta.mimeType;
   const sameSize =
     data.width === decoded.width && data.height === decoded.height;
+  // Rotating or removing transparency changes the picture itself.
+  const unchanged =
+    settings.rotate === 0 &&
+    (settings.encoderState.options as { keepTransparency?: boolean })
+      .keepTransparency !== false;
   const keptOriginal =
     settings.keepSmallerOriginal &&
     sameFormat &&
     sameSize &&
+    unchanged &&
     encoded.size >= file.size;
 
   return {
@@ -458,6 +471,14 @@ export default class Bulk extends Component<Props, State> {
     if (files.length) this.addFiles(files);
   };
 
+  private onRotateChange = (event: Event) => {
+    const el = event.currentTarget as HTMLSelectElement;
+    this.updateSettings({
+      ...this.state.settings,
+      rotate: Number(el.value) as BulkSettings['rotate'],
+    });
+  };
+
   private onResizeEnabledChange = (event: Event) => {
     const el = event.currentTarget as HTMLInputElement;
     this.updateResize({ enabled: el.checked });
@@ -573,6 +594,15 @@ export default class Bulk extends Component<Props, State> {
       >
         <div class={`${optStyle.optionsScroller} ${style.settingsScroller}`}>
           <h3 class={optStyle.optionsTitle}>Edit</h3>
+          <label class={optStyle.optionTextFirst}>
+            Rotate:
+            <Select value={settings.rotate} onChange={this.onRotateChange}>
+              <option value="0">No rotation</option>
+              <option value="90">90° clockwise</option>
+              <option value="180">180°</option>
+              <option value="270">90° counter-clockwise</option>
+            </Select>
+          </label>
           <label class={optStyle.sectionEnabler}>
             Resize
             <Toggle
@@ -731,7 +761,7 @@ export default class Bulk extends Component<Props, State> {
           class={style.hide}
           ref={linkRef(this, 'fileInput')}
           type="file"
-          accept="image/*,.avif,.jxl,.qoi,.tif,.tiff"
+          accept="image/*,.avif,.jxl,.qoi,.tif,.tiff,.heic,.heif,.psd,.psb"
           multiple
           onChange={this.onFileInputChange}
         />

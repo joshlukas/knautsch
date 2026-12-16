@@ -12,7 +12,7 @@
  */
 import mozjpeg_enc, { MozJPEGModule } from 'codecs/mozjpeg/enc/mozjpeg_enc';
 import { EncodeOptions } from '../shared/meta';
-import { initEmscriptenModule } from 'features/worker-utils';
+import { flattenOnWhite, initEmscriptenModule } from 'features/worker-utils';
 
 let emscriptenModule: Promise<MozJPEGModule>;
 
@@ -25,6 +25,8 @@ export default async function encode(
   }
 
   const module = await emscriptenModule;
+  // JPEG has no transparency: transparent areas become white, not black.
+  data = flattenOnWhite(data);
   const resultView = module.encode(data.data, data.width, data.height, options);
   // wasm can’t run on SharedArrayBuffers, so we hard-cast to ArrayBuffer.
   return resultView.buffer as ArrayBuffer;

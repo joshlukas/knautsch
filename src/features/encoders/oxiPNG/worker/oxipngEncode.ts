@@ -12,6 +12,7 @@
  */
 import { EncodeOptions } from '../shared/meta';
 import checkThreadsSupport from 'worker-shared/supports-wasm-threads';
+import { flattenOnWhite } from 'features/worker-utils';
 
 async function initMT() {
   const {
@@ -25,9 +26,8 @@ async function initMT() {
 }
 
 async function initST() {
-  const { default: init, optimise } = await import(
-    'codecs/oxipng/pkg/squoosh_oxipng'
-  );
+  const { default: init, optimise } =
+    await import('codecs/oxipng/pkg/squoosh_oxipng');
   await init();
   return optimise;
 }
@@ -45,6 +45,8 @@ export default async function encode(
   }
 
   const optimise = await wasmReady;
+  // Explicitly false: settings stored before this option existed keep it.
+  if (options.keepTransparency === false) data = flattenOnWhite(data);
   return optimise(
     data.data,
     data.width,

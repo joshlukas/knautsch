@@ -105,6 +105,9 @@ const magicNumberMapInput = [
   [/^\xff\x0a/, 'image/jxl'],
   [/^\x00\x00\x00\x0cJXL \x0d\x0a\x87\x0a/, 'image/jxl'],
   [/^qoif/, 'image/qoi'],
+  [/^8BPS\x00[\x01\x02]/, 'image/vnd.adobe.photoshop'],
+  // Only detected through the brands below.
+  [/^\x00{16}heic-never-matches/, 'image/heic'],
 ] as const;
 
 export type ImageMimeTypes = (typeof magicNumberMapInput)[number][1];
@@ -114,10 +117,25 @@ const magicNumberToMimeType = new Map<RegExp, ImageMimeTypes>(
 );
 
 export async function sniffMimeType(blob: Blob): Promise<ImageMimeTypes | ''> {
-  const firstChunk = await blobToArrayBuffer(blob.slice(0, 16));
-  const firstChunkString = Array.from(new Uint8Array(firstChunk))
+  const firstChunk = await blobToArrayBuffer(blob.slice(0, 64));
+  const longString = Array.from(new Uint8Array(firstChunk))
     .map((v) => String.fromCodePoint(v))
     .join('');
+  const firstChunkString = longString.slice(0, 16);
+
+  // HEIF containers: the brands in the 'ftyp' box tell AVIF and HEIC apart.
+  if (longString.slice(4, 8) === 'ftyp') {
+    const size = Math.min(
+      64,
+      longString.charCodeAt(3) + 256 * longString.charCodeAt(2),
+    );
+    const brands =
+      longString.slice(8, 12) + longString.slice(16, Math.max(16, size));
+    if (/avif|avis/.test(brands)) return 'image/avif';
+    if (/heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1/.test(brands)) {
+      return 'image/heic';
+    }
+  }
   for (const [detector, mimeType] of magicNumberToMimeType) {
     if (detector.test(firstChunkString)) {
       return mimeType;

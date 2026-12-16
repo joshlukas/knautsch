@@ -1,7 +1,11 @@
 {
   "extends": "./generic-tsconfig.json",
   "compilerOptions": {
-    "lib": ["webworker", "esnext"]
+    "lib": [
+      "webworker",
+      "esnext"
+    ],
+    "skipLibCheck": true
   },
   "include": [
     "src/features/**/worker/**/*",

@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import UTIF from 'utif2';
 
-import encode from '../src/features/encoders/tiff/worker/tiffEncode.ts';
+import { writeTiff } from '../src/features/encoders/tiff/shared/tiff-writer.ts';
+import { flattenOnWhite } from '../src/features/worker-utils/index.ts';
+
+const encode = (image, options) => writeTiff(image, options.compression);
 
 function image(width, height, alpha) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -37,6 +40,25 @@ for (const compression of ['deflate', 'none']) {
     });
   }
 }
+
+test('TIFF without transparency is put on white', async () => {
+  // Node has no ImageData; the writer only needs the three fields.
+  globalThis.ImageData ??= class {
+    constructor(data, width, height) {
+      Object.assign(this, { data, width, height });
+    }
+  };
+  const source = {
+    width: 2,
+    height: 1,
+    // One fully transparent black pixel, one half-transparent red one.
+    data: new Uint8ClampedArray([0, 0, 0, 0, 255, 0, 0, 128]),
+  };
+  const buffer = await writeTiff(flattenOnWhite(source), 'none');
+  const { ifd, rgba } = readBack(buffer);
+  assert.equal(ifd.t277[0], 3);
+  assert.deepEqual(Array.from(rgba), [255, 255, 255, 255, 255, 127, 127, 255]);
+});
 
 test('Deflate makes a flat image much smaller', async () => {
   const flat = {

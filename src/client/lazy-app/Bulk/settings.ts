@@ -18,6 +18,8 @@ export type { BulkResizeMode, BulkResizeSettings };
 export { targetSize } from './target-size';
 
 export interface BulkSettings {
+  /** Clockwise rotation in degrees, applied before resizing. */
+  rotate: 0 | 90 | 180 | 270;
   resize: BulkResizeSettings;
   encoderState: EncoderState;
   /**
@@ -36,6 +38,7 @@ export const resizeModeLabels: { [mode in BulkResizeMode]: string } = {
 };
 
 export const defaultBulkSettings: BulkSettings = {
+  rotate: 0,
   resize: {
     enabled: false,
     mode: 'long-edge',
@@ -78,6 +81,7 @@ function sanitizeSettings(raw: any): BulkSettings {
   const resize = raw.resize || {};
 
   return {
+    rotate: [90, 180, 270].includes(raw.rotate) ? raw.rotate : 0,
     resize: {
       enabled: resize.enabled === true,
       mode: Object.prototype.hasOwnProperty.call(resizeModeLabels, resize.mode)

@@ -9,11 +9,20 @@ Knautsch ist aus [Squoosh](https://github.com/GoogleChromeLabs/squoosh) (Google
 Chrome Labs, Apache-2.0) hervorgegangen, dessen Entwicklung seit August 2024
 ruht, und bewusst auf das Nötige reduziert:
 
-|                |                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Lesen**      | JPEG, PNG, TIFF, WebP, AVIF, JPEG XL, GIF, BMP, ICO, SVG, QOI – und was der jeweilige Browser zusätzlich kann |
-| **Schreiben**  | JPEG (MozJPEG), PNG (OxiPNG), TIFF                                                                            |
-| **Bearbeiten** | Größe ändern, komprimieren, drehen                                                                            |
+|                |                                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Lesen**      | JPEG, PNG, HEIC/HEIF, TIFF, PSD, WebP, AVIF, JPEG XL, GIF, BMP, ICO, SVG, QOI – und was der jeweilige Browser zusätzlich kann |
+| **Schreiben**  | JPEG, PNG und TIFF; PNG und TIFF wahlweise mit oder ohne Transparenz                                                          |
+| **Bearbeiten** | Größe ändern, Kompressionsstufe, drehen – im Editor mit Live-Vorschau, im Bulk-Modus für viele Dateien                        |
+
+HEIC/HEIF, das Format von iPhone-Fotos, liest Knautsch in jedem Browser mit
+libheif; bei Serien- und Live-Fotos wird das Hauptbild genommen. Von
+Photoshop-Dateien (PSD/PSB) wird das zusammengerechnete Bild gelesen, das
+Photoshop mit „Kompatibilität maximieren“ speichert.
+
+Beim Schreiben bleibt Transparenz in PNG und TIFF erhalten; mit der Option
+„Keep transparency“ aus wird das Bild stattdessen auf Weiß gesetzt. JPEG kennt
+keine Transparenz, dort werden transparente Bereiche immer weiß.
 
 TIFF wird in den üblichen Varianten gelesen: mit und ohne Kompression (LZW,
 Deflate, PackBits, JPEG, Fax), als Streifen oder Kacheln, RGB, Palette,
@@ -63,6 +72,7 @@ eine Wörterbuch-Datei nach dem Muster von `de.ts`.
    - **Resize**: längste Seite, Breite, Höhe, in einen Rahmen einpassen oder
      Prozent. Das Seitenverhältnis bleibt erhalten; kleinere Bilder werden nur
      auf Wunsch vergrößert.
+   - **Rotate**: alle Bilder um 90°, 180° oder 270° drehen.
    - **Compress**: JPEG, PNG oder TIFF mit denselben Optionen wie im Editor.
    - **Keep original if not smaller**: Hat ein Bild schon das Zielformat und
      wird nicht kleiner, bleibt die Originaldatei erhalten.
@@ -240,8 +250,9 @@ mit Docker über `codecs/build-cpp.sh` bzw. `codecs/build-rust.sh`.
 
 ## Bekannte Einschränkungen
 
-- HEIC/HEIF, RAW-Formate und PSD werden nicht gelesen, sofern der Browser sie
-  nicht von sich aus darstellen kann.
+- RAW-Formate von Kameras, PDF, EPS und JPEG 2000 werden nicht gelesen.
+- Photoshop-Dateien nur mit 8 Bit pro Kanal und nur, wenn sie das
+  zusammengerechnete Bild enthalten.
 - CMYK-TIFFs werden ohne Farbprofil nach RGB umgerechnet; für die Ansicht und
   Weiterverarbeitung reicht das, farbverbindlich ist es nicht. Die
   Ausrichtungs-Angabe in TIFF-Dateien wird nicht ausgewertet.
@@ -254,7 +265,9 @@ mit Docker über `codecs/build-cpp.sh` bzw. `codecs/build-rust.sh`.
 Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Knautsch ist
 ein unabhängiges Projekt und steht in keiner Verbindung zu Google.
 
-Die mitgelieferten Codecs und Bibliotheken stehen unter eigenen, freizügigen
-Lizenzen (BSD, MIT, Apache-2.0, zlib), siehe
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Eine GPL-Komponente ist
-nicht mehr enthalten.
+Die mitgelieferten Codecs und Bibliotheken stehen unter eigenen Lizenzen,
+siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Fast alle sind
+freizügig (BSD, MIT, Apache-2.0, zlib). Die Ausnahme ist der HEIC-Decoder
+**libheif** mit libde265 unter der **LGPL-3.0**: Er ist ein eigenes,
+austauschbares Modul, sein Lizenztext wird mit ausgeliefert, und die Quellen
+sind öffentlich. Eine GPL-Komponente ist nicht enthalten.

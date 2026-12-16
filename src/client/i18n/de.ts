@@ -90,6 +90,16 @@ export const exact: { [english: string]: string } = {
   'Effort:': 'Aufwand:',
   None: 'Keine',
 
+  'Keep transparency': 'Transparenz erhalten',
+  'No image found in the HEIC file':
+    'In der HEIC-Datei wurde kein Bild gefunden',
+  'Decoding the HEIC image failed':
+    'Das HEIC-Bild konnte nicht dekodiert werden',
+  'The Photoshop file contains no flattened picture':
+    'Die Photoshop-Datei enthält kein zusammengerechnetes Bild',
+  'Only Photoshop files with 8 bits per channel are supported':
+    'Es werden nur Photoshop-Dateien mit 8 Bit pro Kanal unterstützt',
+
   // TIFF
   'Compression:': 'Kompression:',
   'Deflate (smaller)': 'Deflate (kleiner)',
@@ -131,6 +141,10 @@ export const exact: { [english: string]: string } = {
   'Download all as ZIP': 'Alle als ZIP laden',
   Output: 'Ausgabe',
   'Keep original if not smaller': 'Original behalten, wenn nicht kleiner',
+  'Rotate:': 'Drehen:',
+  'No rotation': 'Nicht drehen',
+  '90° clockwise': '90° im Uhrzeigersinn',
+  '90° counter-clockwise': '90° gegen den Uhrzeigersinn',
   'Mode:': 'Modus:',
   'Longest side': 'Längste Seite',
   Width: 'Breite',

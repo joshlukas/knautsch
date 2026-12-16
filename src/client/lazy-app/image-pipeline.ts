@@ -30,6 +30,13 @@ export async function decodeImage(
     if (mimeType === 'image/tiff') {
       return await workerBridge.tiffDecode(signal, blob);
     }
+    // The same goes for HEIC, which only Safari shows by itself.
+    if (mimeType === 'image/heic') {
+      return await workerBridge.heicDecode(signal, blob);
+    }
+    if (mimeType === 'image/vnd.adobe.photoshop') {
+      return await workerBridge.psdDecode(signal, blob);
+    }
     if (!canDecode) {
       if (mimeType === 'image/avif') {
         return await workerBridge.avifDecode(signal, blob);

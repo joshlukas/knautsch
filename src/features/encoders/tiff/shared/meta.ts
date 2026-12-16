@@ -16,6 +16,8 @@ export interface EncodeOptions {
    * very old software reads.
    */
   compression: 'deflate' | 'none';
+  /** If false, the picture is put on a white background. */
+  keepTransparency: boolean;
 }
 
 export const label = 'TIFF';
@@ -24,4 +26,5 @@ export const extension = 'tiff';
 
 export const defaultOptions: EncodeOptions = {
   compression: 'deflate',
+  keepTransparency: true,
 };

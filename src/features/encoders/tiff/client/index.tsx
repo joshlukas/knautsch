@@ -13,9 +13,10 @@
 import { EncodeOptions } from '../shared/meta';
 import type WorkerBridge from 'client/lazy-app/worker-bridge';
 import { h, Component } from 'preact';
-import { preventDefault } from 'client/lazy-app/util';
+import { inputFieldChecked, preventDefault } from 'client/lazy-app/util';
 import * as style from 'client/lazy-app/Compress/Options/style.css';
 import Select from 'client/lazy-app/Compress/Options/Select';
+import Checkbox from 'client/lazy-app/Compress/Options/Checkbox';
 
 export function encode(
   signal: AbortSignal,
@@ -33,15 +34,27 @@ type Props = {
 
 export class Options extends Component<Props, {}> {
   onChange = (event: Event) => {
-    const select = event.currentTarget as HTMLSelectElement;
+    const form = (event.currentTarget as HTMLElement).closest(
+      'form',
+    ) as HTMLFormElement;
     this.props.onChange({
-      compression: select.value as EncodeOptions['compression'],
+      compression: (form.compression as HTMLSelectElement)
+        .value as EncodeOptions['compression'],
+      keepTransparency: inputFieldChecked(form.keepTransparency, true),
     });
   };
 
   render({ options }: Props) {
     return (
       <form class={style.optionsSection} onSubmit={preventDefault}>
+        <label class={style.optionToggle}>
+          Keep transparency
+          <Checkbox
+            name="keepTransparency"
+            checked={options.keepTransparency !== false}
+            onChange={this.onChange}
+          />
+        </label>
         <label class={style.optionTextFirst}>
           Compression:
           <Select

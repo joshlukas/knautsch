@@ -19,6 +19,33 @@ export function initEmscriptenModule<T extends EmscriptenWasm.Module>(
   });
 }
 
+/**
+ * Puts the picture on a white background. Returns the input untouched if
+ * every pixel is opaque already.
+ */
+export function flattenOnWhite(image: ImageData): ImageData {
+  const source = image.data;
+  let transparent = false;
+  for (let i = 3; i < source.length; i += 4) {
+    if (source[i] !== 255) {
+      transparent = true;
+      break;
+    }
+  }
+  if (!transparent) return image;
+
+  const data = new Uint8ClampedArray(source.length);
+  for (let i = 0; i < source.length; i += 4) {
+    const alpha = source[i + 3];
+    const white = 255 - alpha;
+    data[i] = (source[i] * alpha + 255 * white) / 255;
+    data[i + 1] = (source[i + 1] * alpha + 255 * white) / 255;
+    data[i + 2] = (source[i + 2] * alpha + 255 * white) / 255;
+    data[i + 3] = 255;
+  }
+  return new ImageData(data, image.width, image.height);
+}
+
 export function blobToArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
   return new Response(blob).arrayBuffer();
 }

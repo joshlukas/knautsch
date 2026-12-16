@@ -23,7 +23,7 @@ FROM nginxinc/nginx-unprivileged:stable-alpine
 LABEL org.opencontainers.image.title="Knautsch" \
       org.opencontainers.image.description="Browser-based image resizer and compressor with bulk mode, based on Squoosh" \
       org.opencontainers.image.source="https://github.com/joshlukas/knautsch" \
-      org.opencontainers.image.licenses="Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MIT AND Zlib"
+      org.opencontainers.image.licenses="Apache-2.0 AND LGPL-3.0-or-later AND BSD-3-Clause AND BSD-2-Clause AND MIT AND Zlib"
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 # Theme management: applies the selected theme at start and keeps watching the

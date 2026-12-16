@@ -13,6 +13,8 @@
 export interface EncodeOptions {
   level: number;
   interlace: boolean;
+  /** If false, the picture is put on a white background. */
+  keepTransparency: boolean;
 }
 
 export const label = 'PNG (OxiPNG)';
@@ -22,4 +24,5 @@ export const extension = 'png';
 export const defaultOptions: EncodeOptions = {
   level: 2,
   interlace: false,
+  keepTransparency: true,
 };

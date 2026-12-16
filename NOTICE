@@ -25,7 +25,9 @@ Changes made to the original work (see the Git history for details):
     installed as ZIP files and switched on the server (docker/knautsch-theme).
   - Reduced the output formats to JPEG, PNG and TIFF and removed palette
     reduction, the WebP 2 codec, hqx and most expert options; the other
-    decoders remain for reading. Added reading and writing of TIFF.
+    decoders remain for reading. Added reading and writing of TIFF, reading of
+    HEIC/HEIF and Photoshop files, an option to remove transparency, and
+    rotation in bulk mode.
   - Rebuilt the remaining codecs and the resize module from current upstream
     versions; the JPEG XL wrappers in codecs/jxl were rewritten for
     the public libjxl API, and the unused Node.js builds were removed.

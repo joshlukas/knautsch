@@ -110,6 +110,7 @@ jobs:
           curl -fsS -I http://127.0.0.1:8080/theme/theme.css | grep -qi '^content-type: text/css'
           curl -fsS -o /dev/null http://127.0.0.1:8080/theme/logo.svg
           curl -fsS -o /dev/null http://127.0.0.1:8080/licenses/THIRD-PARTY-NOTICES.txt
+          curl -fsS http://127.0.0.1:8080/licenses/libheif.txt | grep -q "GNU LESSER GENERAL PUBLIC LICENSE"
           wasm=$(grep -o 'c/mozjpeg_enc-[^"]*\.wasm' <(curl -fsS http://127.0.0.1:8080/serviceworker.js) | head -1)
           curl -fsS -I "http://127.0.0.1:8080/$wasm" | grep -qi '^content-type: application/wasm'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/bulk)" = "301"
