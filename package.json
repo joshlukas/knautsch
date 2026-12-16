@@ -40,7 +40,7 @@
     "preact-render-to-string": "^6.8.4",
     "prettier": "^3.10.3",
     "rollup": "^4.71.1",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "utif2": "^4.1.0",
     "wasm-feature-detect": "^1.10.1"
   },
