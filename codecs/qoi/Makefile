@@ -4,7 +4,8 @@ CODEC_DIR = node_modules/qoi
 CODEC_BUILD_DIR:= $(CODEC_DIR)/build
 ENVIRONMENT = worker
 
-OUT_JS = enc/qoi_enc.js dec/qoi_dec.js
+# Only the decoder is used; QOI is read, not written.
+OUT_JS = dec/qoi_dec.js
 OUT_WASM := $(OUT_JS:.js=.wasm)
 
 .PHONY: all clean

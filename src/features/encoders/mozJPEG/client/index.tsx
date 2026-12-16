@@ -117,13 +117,6 @@ export class Options extends Component<Props, State> {
             Quality:
           </Range>
         </div>
-        <label class={style.optionReveal}>
-          <Revealer
-            checked={showAdvanced}
-            onChange={linkState(this, 'showAdvanced')}
-          />
-          Advanced settings
-        </label>
         <Expander>
           {showAdvanced ? (
             <div>

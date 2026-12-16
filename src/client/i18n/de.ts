@@ -61,139 +61,46 @@ export const exact: { [english: string]: string } = {
   'No image found in the clipboard': 'Kein Bild in der Zwischenablage gefunden',
   'Ready to work offline': 'Bereit für die Arbeit ohne Internet',
   'Update available': 'Aktualisierung verfügbar',
-  'Settings copied across': 'Einstellungen auf die andere Seite übertragen',
-  'Left side settings saved': 'Einstellungen der linken Seite gespeichert',
-  'Right side settings saved': 'Einstellungen der rechten Seite gespeichert',
-  'Left side settings imported': 'Einstellungen der linken Seite geladen',
-  'Right side settings imported': 'Einstellungen der rechten Seite geladen',
-  'No saved editor settings found':
-    'Keine gespeicherten Editor-Einstellungen gefunden',
-  'Editor settings applied': 'Editor-Einstellungen übernommen',
   dismiss: 'schließen',
-  undo: 'rückgängig',
   reload: 'neu laden',
 
   // Editor
   Back: 'Zurück',
   Edit: 'Bearbeiten',
   Resize: 'Größe ändern',
-  'Reduce palette': 'Farbpalette reduzieren',
   Compress: 'Komprimieren',
   'Loading…': 'Wird geladen …',
   Download: 'Herunterladen',
   Rotate: 'Drehen',
   'Toggle smoothing': 'Glättung umschalten',
   'Toggle background': 'Hintergrund umschalten',
-  'Copy settings to other side': 'Einstellungen auf die andere Seite kopieren',
-  'Save side settings': 'Einstellungen dieser Seite speichern',
-  'Import saved side settings': 'Gespeicherte Einstellungen dieser Seite laden',
-  'Advanced settings': 'Erweiterte Einstellungen',
-
-  'JPEG XL (beta)': 'JPEG XL (Beta)',
-  'WebP v2 (unstable)': 'WebP v2 (instabil)',
 
   // Resize
-  'Method:': 'Verfahren:',
-  Vector: 'Vektor',
-  'Triangle (bilinear)': 'Dreieck (bilinear)',
-  'hqx (pixel art)': 'hqx (Pixel-Art)',
-  'Browser pixelated': 'Browser, verpixelt',
-  'Browser low quality': 'Browser, niedrige Qualität',
-  'Browser medium quality': 'Browser, mittlere Qualität',
-  'Browser high quality': 'Browser, hohe Qualität',
   'Preset:': 'Vorgabe:',
   Custom: 'Eigene',
   'Width:': 'Breite:',
   'Height:': 'Höhe:',
-  'Premultiply alpha channel': 'Alphakanal vormultiplizieren',
-  'Linear RGB': 'Lineares RGB',
   'Maintain aspect ratio': 'Seitenverhältnis beibehalten',
   'Fit method:': 'Einpassen:',
   Stretch: 'Strecken',
   Contain: 'Einpassen',
 
-  // Reduce palette
-  'Type:': 'Art:',
-  'Colors:': 'Farben:',
-  'Dithering:': 'Dithering:',
-
   // Codec options, shared
   'Quality:': 'Qualität:',
-  Lossless: 'Verlustfrei',
   'Effort:': 'Aufwand:',
-  'Slight loss': 'Leichter Verlust',
-  'Slight loss:': 'Leichter Verlust:',
-  'Subsample chroma:': 'Farbunterabtastung:',
-  'Separate alpha quality': 'Eigene Alpha-Qualität',
-  'Alpha quality:': 'Alpha-Qualität:',
-  'Alpha Quality:': 'Alpha-Qualität:',
-  'Progressive rendering': 'Progressiver Bildaufbau',
-  'Passes:': 'Durchläufe:',
-  'Spatial noise shaping:': 'Räumliche Rauschformung:',
-  Auto: 'Automatisch',
   None: 'Keine',
-  Off: 'Aus',
 
-  // AVIF
-  'Sharp YUV Downsampling': 'Scharfe YUV-Unterabtastung',
-  'Extra chroma compression': 'Zusätzliche Farbkompression',
-  'Sharpness:': 'Schärfe:',
-  'Noise synthesis:': 'Rauschsynthese:',
-  'Tuning:': 'Optimierung:',
-  'Log2 of tile rows:': 'Log2 der Kachelzeilen:',
-  'Log2 of tile cols:': 'Log2 der Kachelspalten:',
-
-  // JPEG XL
-  'Alternative lossy mode': 'Alternativer verlustbehafteter Modus',
-  'Auto edge filter': 'Kantenfilter automatisch',
-  'Edge preserving filter:': 'Kantenerhaltender Filter:',
-  'Optimise for decoding speed (worse compression):':
-    'Für schnelles Dekodieren optimieren (schlechtere Kompression):',
-  'Noise equivalent to ISO:': 'Rauschen entsprechend ISO:',
-
-  // MozJPEG
-  'Channels:': 'Kanäle:',
-  Grayscale: 'Graustufen',
-  'Auto subsample chroma': 'Farbunterabtastung automatisch',
-  'Subsample chroma by:': 'Farbunterabtastung um:',
-  'Separate chroma quality': 'Eigene Farbqualität',
-  'Chroma quality:': 'Farbqualität:',
-  'Pointless spec compliance': 'Unnötige Spezifikationstreue',
-  'Optimize Huffman table': 'Huffman-Tabelle optimieren',
-  'Smoothing:': 'Glättung:',
-  'Quantization:': 'Quantisierung:',
-  Flat: 'Flach',
-  'Trellis multipass': 'Trellis mit mehreren Durchläufen',
-  'Optimize zero block runs': 'Folgen von Nullblöcken optimieren',
-  'Optimize after trellis quantization':
-    'Nach der Trellis-Quantisierung optimieren',
-  'Trellis quantization passes:': 'Durchläufe der Trellis-Quantisierung:',
-
-  // OxiPNG
-  Interlace: 'Zeilensprung (Interlace)',
-
-  // WebP
-  'Discrete tone image': 'Bild mit diskreten Tonwerten',
-  'Compress alpha': 'Alpha komprimieren',
-  'Alpha filter quality:': 'Qualität des Alpha-Filters:',
-  'Auto adjust filter strength': 'Filterstärke automatisch anpassen',
-  'Filter strength:': 'Filterstärke:',
-  'Strong filter': 'Starker Filter',
-  'Filter sharpness:': 'Filterschärfe:',
-  'Sharp RGB→YUV conversion': 'Scharfe RGB→YUV-Umwandlung',
-  'Preprocess:': 'Vorverarbeitung:',
-  'Segment smooth': 'Segmente glätten',
-  'Pseudo-random dithering': 'Pseudozufälliges Dithering',
-  'Segments:': 'Segmente:',
-  'Partitions:': 'Partitionen:',
-  'Preserve transparent data': 'Transparente Daten erhalten',
-
-  // WebP 2
-  'Error diffusion:': 'Fehlerdiffusion:',
-  Vary: 'Variabel',
-  Half: 'Halb',
-  'Color space:': 'Farbraum:',
-  'Random matrix': 'Zufallsmatrix',
+  // TIFF
+  'Compression:': 'Kompression:',
+  'Deflate (smaller)': 'Deflate (kleiner)',
+  'None (most compatible)': 'Keine (am kompatibelsten)',
+  'No image found in the TIFF file':
+    'In der TIFF-Datei wurde kein Bild gefunden',
+  'Unsupported TIFF variant': 'Diese TIFF-Variante wird nicht unterstützt',
+  'Unsupported CMYK TIFF variant':
+    'Diese CMYK-TIFF-Variante wird nicht unterstützt',
+  'The image is too large for a TIFF file (4 GB limit)':
+    'Das Bild ist zu groß für eine TIFF-Datei (Grenze 4 GB)',
 
   // Bulk mode
   Bulk: 'Stapelverarbeitung',
@@ -224,9 +131,6 @@ export const exact: { [english: string]: string } = {
   'Download all as ZIP': 'Alle als ZIP laden',
   Output: 'Ausgabe',
   'Keep original if not smaller': 'Original behalten, wenn nicht kleiner',
-  'Use saved editor settings': 'Gespeicherte Editor-Einstellungen verwenden',
-  'Applies the settings stored with “Save side settings” in the editor':
-    'Übernimmt die Einstellungen, die im Editor mit „Einstellungen dieser Seite speichern“ abgelegt wurden',
   'Mode:': 'Modus:',
   'Longest side': 'Längste Seite',
   Width: 'Breite',

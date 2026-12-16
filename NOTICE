@@ -23,8 +23,11 @@ Changes made to the original work (see the Git history for details):
     Apache License 2.0).
   - Moved logo, icons and colours into themes (src/copy/theme) that are
     installed as ZIP files and switched on the server (docker/knautsch-theme).
-  - Rebuilt the JPEG, WebP, AVIF, JPEG XL, WebP 2, QOI and PNG codecs and the
-    resize modules from current upstream versions; the JPEG XL wrappers in codecs/jxl were rewritten for
+  - Reduced the output formats to JPEG, PNG and TIFF and removed palette
+    reduction, the WebP 2 codec, hqx and most expert options; the other
+    decoders remain for reading. Added reading and writing of TIFF.
+  - Rebuilt the remaining codecs and the resize module from current upstream
+    versions; the JPEG XL wrappers in codecs/jxl were rewritten for
     the public libjxl API, and the unused Node.js builds were removed.
   - Added a German translation with a language switch (src/client/i18n).
   - Added a container image (Dockerfile, docker/nginx.conf) and CI workflows.

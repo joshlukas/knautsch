@@ -29,7 +29,7 @@ export class Options extends Component<Props, {}> {
 
     const options: EncodeOptions = {
       level: inputFieldValueAsNumber(form.level),
-      interlace: inputFieldChecked(form.interlace),
+      interlace: this.props.options.interlace,
     };
     this.props.onChange(options);
   };
@@ -37,14 +37,6 @@ export class Options extends Component<Props, {}> {
   render({ options }: Props) {
     return (
       <form class={style.optionsSection} onSubmit={preventDefault}>
-        <label class={style.optionToggle}>
-          Interlace
-          <Checkbox
-            name="interlace"
-            checked={options.interlace}
-            onChange={this.onChange}
-          />
-        </label>
         <div class={style.optionOneCell}>
           <Range
             name="level"

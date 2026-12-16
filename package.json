@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "knautsch",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "license": "Apache-2.0",
   "scripts": {
     "build": "rollup -c && node lib/move-output.mjs",
@@ -41,12 +41,13 @@
     "prettier": "^3.10.3",
     "rollup": "^4.71.1",
     "typescript": "^5.9.3",
+    "utif2": "^4.1.0",
     "wasm-feature-detect": "^1.10.1"
   },
   "engines": {
     "node": ">=22"
   },
-  "description": "Browser-based image compressor with bulk mode, based on Squoosh",
+  "description": "Browser-based image resizer and compressor with bulk mode, based on Squoosh",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/joshlukas/knautsch.git"

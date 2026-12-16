@@ -1,42 +1,54 @@
 # Knautsch
 
-Knautsch komprimiert, konvertiert und verkleinert Bilder direkt im Browser –
-einzeln mit Vorher-Nachher-Vergleich oder im Stapel. Die Bilder verlassen den
-Rechner dabei nicht: Der Container liefert nur statische Dateien aus, die
-gesamte Verarbeitung läuft per WebAssembly im Browser.
+Knautsch verkleinert und komprimiert Bilder direkt im Browser – einzeln mit
+Vorher-Nachher-Vergleich oder im Stapel. Die Bilder verlassen den Rechner dabei
+nicht: Der Container liefert nur statische Dateien aus, die gesamte
+Verarbeitung läuft im Browser.
 
-Knautsch ist ein gepflegter Fork von
-[Squoosh](https://github.com/GoogleChromeLabs/squoosh) (Google Chrome Labs,
-Apache-2.0), dessen Entwicklung seit August 2024 ruht. Die Bedienung des
-Editors ist unverändert, bestehende Squoosh-Anleitungen und -Lernvideos passen
-also weiterhin.
+Knautsch ist aus [Squoosh](https://github.com/GoogleChromeLabs/squoosh) (Google
+Chrome Labs, Apache-2.0) hervorgegangen, dessen Entwicklung seit August 2024
+ruht, und bewusst auf das Nötige reduziert:
+
+|                |                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Lesen**      | JPEG, PNG, TIFF, WebP, AVIF, JPEG XL, GIF, BMP, ICO, SVG, QOI – und was der jeweilige Browser zusätzlich kann |
+| **Schreiben**  | JPEG (MozJPEG), PNG (OxiPNG), TIFF                                                                            |
+| **Bearbeiten** | Größe ändern, komprimieren, drehen                                                                            |
+
+TIFF wird in den üblichen Varianten gelesen: mit und ohne Kompression (LZW,
+Deflate, PackBits, JPEG, Fax), als Streifen oder Kacheln, RGB, Palette,
+Graustufen, CMYK und YCbCr, 1 bis 32 Bit pro Kanal. Geschrieben wird TIFF mit
+8 Bit pro Kanal, wahlweise verlustfrei mit Deflate komprimiert oder
+unkomprimiert; Transparenz bleibt erhalten.
 
 ## Was ist anders als bei Squoosh?
 
-|                                      | Squoosh                                        | Knautsch                                     |
-| ------------------------------------ | ---------------------------------------------- | -------------------------------------------- |
-| Editor (Vergleich, Codecs, Optionen) | ✓                                              | ✓ unverändert                                |
-| Stapelverarbeitung                   | –                                              | ✓ **Bulk-Modus** mit ZIP-Download            |
-| Sprache                              | Englisch                                       | Deutsch und Englisch, umschaltbar            |
-| Google Analytics                     | aktiv                                          | entfernt, keine externen Aufrufe             |
-| Codecs                               | Stand 2021–2024                                | aktuelle Versionen, neu gebaut (siehe unten) |
-| Build-Werkzeuge                      | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde            |
-| Container                            | kein offizielles Image                         | nginx ohne Root, Port 8080, strenge Header   |
-| Abhängigkeits-Updates                | –                                              | Dependabot (npm, Actions, Basis-Image)       |
+|                       | Squoosh                                        | Knautsch                                   |
+| --------------------- | ---------------------------------------------- | ------------------------------------------ |
+| Ausgabeformate        | 10, teils experimentell                        | JPEG, PNG und TIFF                         |
+| TIFF                  | –                                              | lesen und schreiben                        |
+| Optionen              | viele Fachparameter je Codec                   | Qualität bzw. Aufwand, Größe               |
+| „Reduce palette“      | ✓                                              | entfernt                                   |
+| Stapelverarbeitung    | –                                              | ✓ **Bulk-Modus** mit ZIP-Download          |
+| Sprache               | Englisch                                       | Deutsch und Englisch, umschaltbar          |
+| Google Analytics      | aktiv                                          | entfernt, keine externen Aufrufe           |
+| Codecs                | Stand 2021–2024                                | aktuelle Versionen, neu gebaut             |
+| Build-Werkzeuge       | Rollup 2, TypeScript 4.4, 91 `npm audit`-Funde | Rollup 4, TypeScript 5.9, 0 Funde          |
+| Container             | kein offizielles Image                         | nginx ohne Root, Port 8080, strenge Header |
+| Abhängigkeits-Updates | –                                              | Dependabot (npm, Actions, Basis-Image)     |
 
-Sichtbare Unterschiede in der Oberfläche: Name und Logo (ein neutraler
-Platzhalter, per [Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar),
-der Link „Bulk compress“ und der Link „Licenses“ im Fuß. Die Startseite füllt
-genau einen Bildschirm: Beispielbilder und Infotexte von Squoosh entfallen, es
-wird nicht gescrollt. Das regelt das Theme; ein eigenes Theme kann es anders
-halten.
+Der Editor mit dem Vorher-Nachher-Schieber ist geblieben, sodass
+Squoosh-Anleitungen im Grundsatz weiter passen; die dort gezeigten
+zusätzlichen Formate und Fachoptionen gibt es nicht mehr. Die Startseite füllt
+genau einen Bildschirm, ohne Beispielbilder und Infotexte. Name und Logo sind
+ein neutraler Platzhalter und per
+[Theme](#theme-eigenes-logo-farben-und-schriften) austauschbar.
 
 ## Sprache
 
 Die Oberfläche gibt es auf Deutsch und Englisch. Auf der Startseite steht oben
 links ein Umschalter „DE | EN“. Vorgabe ist die Sprache des Browsers, die Wahl
-wird im Browser gemerkt. Im englischen Modus entspricht die Oberfläche
-wortgleich Squoosh und damit vorhandenen Anleitungen und Lernvideos.
+wird im Browser gemerkt.
 
 Die Komponenten selbst sind englisch geschrieben. Die Übersetzung wird auf die
 dargestellten Texte angewendet (`src/client/i18n`); eine weitere Sprache ist
@@ -51,8 +63,7 @@ eine Wörterbuch-Datei nach dem Muster von `de.ts`.
    - **Resize**: längste Seite, Breite, Höhe, in einen Rahmen einpassen oder
      Prozent. Das Seitenverhältnis bleibt erhalten; kleinere Bilder werden nur
      auf Wunsch vergrößert.
-   - **Reduce palette** und **Compress**: dieselben Codecs und Optionen wie im
-     Editor (MozJPEG, WebP, AVIF, JPEG XL, OxiPNG …).
+   - **Compress**: JPEG, PNG oder TIFF mit denselben Optionen wie im Editor.
    - **Keep original if not smaller**: Hat ein Bild schon das Zielformat und
      wird nicht kleiner, bleibt die Originaldatei erhalten.
 3. **Start** – die Bilder werden parallel verarbeitet. Pro Datei stehen Maße,
@@ -229,13 +240,12 @@ mit Docker über `codecs/build-cpp.sh` bzw. `codecs/build-rust.sh`.
 
 ## Bekannte Einschränkungen
 
-- Codecs und Bildoperationen sind aus aktuellen Upstream-Versionen neu gebaut
-  (MozJPEG 4.1.5, libwebp 1.6.0, libavif 1.4.2 mit libaom 3.15.3, libjxl
-  0.13.0, OxiPNG 10.2.1, resize 0.8.9, dazu aktuelle Stände von WebP 2 und
-  QOI). Unverändert ist nur „Reduce palette“ (libimagequant 2.12.1): Neuere
-  Versionen sind eine Neuentwicklung in Rust mit anderer Schnittstelle. Alle
-  Module laufen in der Sandbox des Browsers und verarbeiten nur Bilder, die
-  man selbst hineingibt.
+- HEIC/HEIF, RAW-Formate und PSD werden nicht gelesen, sofern der Browser sie
+  nicht von sich aus darstellen kann.
+- CMYK-TIFFs werden ohne Farbprofil nach RGB umgerechnet; für die Ansicht und
+  Weiterverarbeitung reicht das, farbverbindlich ist es nicht. Die
+  Ausrichtungs-Angabe in TIFF-Dateien wird nicht ausgewertet.
+- Ausgegeben wird immer mit 8 Bit pro Kanal in sRGB.
 - Die Content-Security-Policy muss `'unsafe-inline'` und `'unsafe-eval'` für
   Skripte erlauben (vorgerenderte Startseite, Emscripten-Bindings der Codecs).
 
@@ -244,6 +254,7 @@ mit Docker über `codecs/build-cpp.sh` bzw. `codecs/build-rust.sh`.
 Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Knautsch ist
 ein unabhängiges Projekt und steht in keiner Verbindung zu Google.
 
-Die mitgelieferten Codecs stehen unter eigenen Lizenzen, siehe
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Wichtig bei Weitergabe:
-**libimagequant** („Reduce palette“) steht unter der **GPL-3.0-or-later**.
+Die mitgelieferten Codecs und Bibliotheken stehen unter eigenen, freizügigen
+Lizenzen (BSD, MIT, Apache-2.0, zlib), siehe
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Eine GPL-Komponente ist
+nicht mehr enthalten.

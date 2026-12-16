@@ -10,13 +10,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  EncoderState,
-  EncoderType,
-  ProcessorState,
-  defaultProcessorState,
-  encoderMap,
-} from '../feature-meta';
+import { EncoderState, EncoderType, encoderMap } from '../feature-meta';
 
 import type { BulkResizeMode, BulkResizeSettings } from './target-size';
 
@@ -25,7 +19,6 @@ export { targetSize } from './target-size';
 
 export interface BulkSettings {
   resize: BulkResizeSettings;
-  quantize: ProcessorState['quantize'];
   encoderState: EncoderState;
   /**
    * Keep the source file if it has the output format already and the result
@@ -52,7 +45,6 @@ export const defaultBulkSettings: BulkSettings = {
     percent: 50,
     allowUpscale: false,
   },
-  quantize: defaultProcessorState.quantize,
   encoderState: {
     type: 'mozJPEG',
     options: encoderMap.mozJPEG.meta.defaultOptions,
@@ -84,7 +76,6 @@ function sanitizeSettings(raw: any): BulkSettings {
   if (!raw || typeof raw !== 'object') return defaults;
 
   const resize = raw.resize || {};
-  const quantize = raw.quantize || {};
 
   return {
     resize: {
@@ -97,11 +88,6 @@ function sanitizeSettings(raw: any): BulkSettings {
       height: positiveNumber(resize.height, defaults.resize.height),
       percent: positiveNumber(resize.percent, defaults.resize.percent),
       allowUpscale: resize.allowUpscale === true,
-    },
-    quantize: {
-      ...defaults.quantize,
-      ...(typeof quantize === 'object' ? quantize : {}),
-      enabled: quantize.enabled === true,
     },
     encoderState: isEncoderState(raw.encoderState)
       ? ({
@@ -132,31 +118,4 @@ export function saveSettings(settings: BulkSettings): void {
   } catch (err) {
     // Storage may be unavailable or full. Not fatal.
   }
-}
-
-/**
- * Settings saved in the single-image editor ("Save side settings"), if any.
- * The right side wins, as that's the side most people tune.
- */
-export function loadEditorSettings(
-  current: BulkSettings,
-): BulkSettings | undefined {
-  for (const key of ['rightSideSettings', 'leftSideSettings']) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key)!);
-      const latest = saved && saved.latestSettings;
-      if (!latest || !isEncoderState(latest.encoderState)) continue;
-
-      const quantize = latest.processorState && latest.processorState.quantize;
-
-      return sanitizeSettings({
-        ...current,
-        encoderState: latest.encoderState,
-        quantize: quantize || current.quantize,
-      });
-    } catch (err) {
-      // Try the other side.
-    }
-  }
-  return undefined;
 }

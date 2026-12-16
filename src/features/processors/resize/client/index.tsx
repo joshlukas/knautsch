@@ -133,19 +133,19 @@ export class Options extends Component<Props, State> {
 
     if (!width.checkValidity() || !height.checkValidity()) return;
 
-    const newOptions: ResizeOptions = {
+    const newOptions = {
+      // The method is not a choice any more: Lanczos3 for pixels, and vector
+      // rendering for SVGs. Both are set when the image is loaded.
+      ...options,
       width: inputFieldValueAsNumber(width),
       height: inputFieldValueAsNumber(height),
-      method: form.resizeMethod.value,
-      premultiply: inputFieldChecked(form.premultiply, true),
-      linearRGB: inputFieldChecked(form.linearRGB, true),
       // Casting, as the formfield only returns the correct values.
       fitMethod: inputFieldValue(
         form.fitMethod,
         options.fitMethod,
       ) as ResizeOptions['fitMethod'],
     };
-    this.props.onChange(newOptions);
+    this.props.onChange(newOptions as ResizeOptions);
   }
 
   private onChange = () => {
@@ -224,32 +224,13 @@ export class Options extends Component<Props, State> {
     this.reportOptions();
   };
 
-  render({ options, isVector }: Props, { maintainAspect }: State) {
+  render({ options }: Props, { maintainAspect }: State) {
     return (
       <form
         ref={linkRef(this, 'form')}
         class={style.optionsSection}
         onSubmit={preventDefault}
       >
-        <label class={style.optionTextFirst}>
-          Method:
-          <Select
-            name="resizeMethod"
-            value={options.method}
-            onChange={this.onChange}
-          >
-            {isVector && <option value="vector">Vector</option>}
-            <option value="lanczos3">Lanczos3</option>
-            <option value="mitchell">Mitchell</option>
-            <option value="catrom">Catmull-Rom</option>
-            <option value="triangle">Triangle (bilinear)</option>
-            <option value="hqx">hqx (pixel art)</option>
-            <option value="browser-pixelated">Browser pixelated</option>
-            <option value="browser-low">Browser low quality</option>
-            <option value="browser-medium">Browser medium quality</option>
-            <option value="browser-high">Browser high quality</option>
-          </Select>
-        </label>
         <label class={style.optionTextFirst}>
           Preset:
           <Select value={this.getPreset()} onChange={this.onPresetChange}>
@@ -283,28 +264,6 @@ export class Options extends Component<Props, State> {
             onInput={this.onHeightInput}
           />
         </label>
-        <Expander>
-          {isWorkerOptions(options) ? (
-            <label class={style.optionToggle}>
-              Premultiply alpha channel
-              <Checkbox
-                name="premultiply"
-                checked={options.premultiply}
-                onChange={this.onChange}
-              />
-            </label>
-          ) : null}
-          {isWorkerOptions(options) ? (
-            <label class={style.optionToggle}>
-              Linear RGB
-              <Checkbox
-                name="linearRGB"
-                checked={options.linearRGB}
-                onChange={this.onChange}
-              />
-            </label>
-          ) : null}
-        </Expander>
         <label class={style.optionToggle}>
           Maintain aspect ratio
           <Checkbox

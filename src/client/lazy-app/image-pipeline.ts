@@ -25,6 +25,11 @@ export async function decodeImage(
   const canDecode = await abortable(signal, canDecodeImageType(mimeType));
 
   try {
+    // TIFF is decoded here even where the browser could (Safari), so every
+    // browser handles the same variants.
+    if (mimeType === 'image/tiff') {
+      return await workerBridge.tiffDecode(signal, blob);
+    }
     if (!canDecode) {
       if (mimeType === 'image/avif') {
         return await workerBridge.avifDecode(signal, blob);
@@ -34,9 +39,6 @@ export async function decodeImage(
       }
       if (mimeType === 'image/jxl') {
         return await workerBridge.jxlDecode(signal, blob);
-      }
-      if (mimeType === 'image/webp2') {
-        return await workerBridge.wp2Decode(signal, blob);
       }
       if (mimeType === 'image/qoi') {
         return await workerBridge.qoiDecode(signal, blob);

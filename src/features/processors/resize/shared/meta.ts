@@ -12,29 +12,18 @@
  */
 
 type BrowserResizeMethods =
-  | 'browser-pixelated'
-  | 'browser-low'
-  | 'browser-medium'
-  | 'browser-high';
-type WorkerResizeMethods =
-  | 'triangle'
-  | 'catrom'
-  | 'mitchell'
-  | 'lanczos3'
-  | 'hqx';
+  'browser-pixelated' | 'browser-low' | 'browser-medium' | 'browser-high';
+type WorkerResizeMethods = 'triangle' | 'catrom' | 'mitchell' | 'lanczos3';
 
 export const workerResizeMethods: WorkerResizeMethods[] = [
   'triangle',
   'catrom',
   'mitchell',
   'lanczos3',
-  'hqx',
 ];
 
 export type Options =
-  | BrowserResizeOptions
-  | WorkerResizeOptions
-  | VectorResizeOptions;
+  BrowserResizeOptions | WorkerResizeOptions | VectorResizeOptions;
 
 export interface ResizeOptionsCommon {
   width: number;

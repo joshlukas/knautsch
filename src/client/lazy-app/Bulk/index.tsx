@@ -23,7 +23,6 @@ import {
   EncoderOptions,
   EncoderState,
   EncoderType,
-  ProcessorOptions,
   encoderMap,
 } from '../feature-meta';
 import { decodeImage, processSvg, compressImage } from '../image-pipeline';
@@ -34,7 +33,6 @@ import Toggle from '../Compress/Options/Toggle';
 import Select from '../Compress/Options/Select';
 import Checkbox from '../Compress/Options/Checkbox';
 import prettyBytes from '../Compress/Results/pretty-bytes';
-import { Options as QuantOptionsComponent } from 'features/processors/quantize/client';
 import { resize } from 'features/processors/resize/client';
 import type { Options as ResizeOptions } from 'features/processors/resize/shared/meta';
 import WorkerBridge from '../worker-bridge';
@@ -45,7 +43,6 @@ import {
   BulkResizeMode,
   BulkResizeSettings,
   BulkSettings,
-  loadEditorSettings,
   loadSettings,
   resizeModeLabels,
   saveSettings,
@@ -84,7 +81,6 @@ interface State {
   running: boolean;
   zipping: boolean;
   supportedEncoderMap?: Partial<typeof encoderMap>;
-  hasEditorSettings: boolean;
 }
 
 interface ProcessResult {
@@ -97,7 +93,7 @@ interface ProcessResult {
 }
 
 const imageExtensionRe =
-  /\.(jpe?g|jfif|png|apng|gif|webp|avif|jxl|wp2|qoi|bmp|svg|tiff?|ico|heic|heif)$/i;
+  /\.(jpe?g|jfif|png|apng|gif|webp|avif|jxl|qoi|bmp|svg|tiff?|ico|heic|heif)$/i;
 
 function looksLikeImage(file: File): boolean {
   return file.type.startsWith('image/') || imageExtensionRe.test(file.name);
@@ -155,10 +151,6 @@ async function processFile(
           };
       data = await resize(signal, source, options, workerBridge);
     }
-  }
-
-  if (settings.quantize.enabled) {
-    data = await workerBridge.quantize(signal, data, settings.quantize);
   }
 
   const encoded = await compressImage(
@@ -222,7 +214,6 @@ export default class Bulk extends Component<Props, State> {
     running: false,
     zipping: false,
     supportedEncoderMap: undefined,
-    hasEditorSettings: false,
   };
 
   private nextId = 1;
@@ -236,7 +227,6 @@ export default class Bulk extends Component<Props, State> {
     super(props);
     this.state.items = this.itemsFromFiles(props.files);
     this.initiallyIgnored = props.files.length - this.state.items.length;
-    this.state.hasEditorSettings = !!loadEditorSettings(this.state.settings);
 
     supportedEncoderMapP.then((supportedEncoderMap) => {
       this.setState({ supportedEncoderMap });
@@ -494,23 +484,6 @@ export default class Bulk extends Component<Props, State> {
     this.updateResize({ allowUpscale: el.checked });
   };
 
-  private onQuantizeEnabledChange = (event: Event) => {
-    const el = event.currentTarget as HTMLInputElement;
-    const { settings } = this.state;
-    this.updateSettings({
-      ...settings,
-      quantize: { ...settings.quantize, enabled: el.checked },
-    });
-  };
-
-  private onQuantizeOptionsChange = (opts: ProcessorOptions['quantize']) => {
-    const { settings } = this.state;
-    this.updateSettings({
-      ...settings,
-      quantize: { ...settings.quantize, ...opts },
-    });
-  };
-
   private onEncoderTypeChange = (event: Event) => {
     const el = event.currentTarget as HTMLSelectElement;
     const type = el.value as EncoderType;
@@ -536,22 +509,6 @@ export default class Bulk extends Component<Props, State> {
     this.updateSettings({
       ...this.state.settings,
       keepSmallerOriginal: el.checked,
-    });
-  };
-
-  private onUseEditorSettingsClick = () => {
-    const settings = loadEditorSettings(this.state.settings);
-    if (!settings) {
-      this.props.showSnack('No saved editor settings found', {
-        timeout: 3000,
-        actions: ['dismiss'],
-      });
-      return;
-    }
-    this.updateSettings(settings);
-    this.props.showSnack('Editor settings applied', {
-      timeout: 2000,
-      actions: ['dismiss'],
     });
   };
 
@@ -603,8 +560,7 @@ export default class Bulk extends Component<Props, State> {
   }
 
   private renderSettings() {
-    const { settings, supportedEncoderMap, running, hasEditorSettings } =
-      this.state;
+    const { settings, supportedEncoderMap, running } = this.state;
     const { encoderState } = settings;
     const encoder = encoderMap[encoderState.type];
     const EncoderOptionComponent =
@@ -629,23 +585,6 @@ export default class Bulk extends Component<Props, State> {
             {settings.resize.enabled
               ? this.renderResizeFields(settings.resize)
               : null}
-          </Expander>
-
-          <label class={optStyle.sectionEnabler}>
-            Reduce palette
-            <Toggle
-              name="quantize.enable"
-              checked={settings.quantize.enabled}
-              onChange={this.onQuantizeEnabledChange}
-            />
-          </label>
-          <Expander>
-            {settings.quantize.enabled ? (
-              <QuantOptionsComponent
-                options={settings.quantize}
-                onChange={this.onQuantizeOptionsChange}
-              />
-            ) : null}
           </Expander>
 
           <h3 class={optStyle.optionsTitle}>Compress</h3>
@@ -687,17 +626,6 @@ export default class Bulk extends Component<Props, State> {
                 onChange={this.onKeepSmallerOriginalChange}
               />
             </label>
-            {hasEditorSettings && (
-              <div class={optStyle.optionOneCell}>
-                <button
-                  class={style.secondaryButton}
-                  onClick={this.onUseEditorSettingsClick}
-                  title="Applies the settings stored with “Save side settings” in the editor"
-                >
-                  Use saved editor settings
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -803,7 +731,7 @@ export default class Bulk extends Component<Props, State> {
           class={style.hide}
           ref={linkRef(this, 'fileInput')}
           type="file"
-          accept="image/*,.avif,.jxl,.wp2,.qoi"
+          accept="image/*,.avif,.jxl,.qoi,.tif,.tiff"
           multiple
           onChange={this.onFileInputChange}
         />

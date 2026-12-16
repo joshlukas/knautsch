@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        codec: [avif, jxl, mozjpeg, webp, wp2, qoi]
+        codec: [avif, jxl, mozjpeg, webp, qoi]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +42,6 @@ jobs:
           if-no-files-found: error
           path: |
             codecs/${{ matrix.codec }}/enc/*.js
-            codecs/${{ matrix.codec }}/enc/*.mjs
             codecs/${{ matrix.codec }}/enc/*.wasm
             codecs/${{ matrix.codec }}/dec/*.js
             codecs/${{ matrix.codec }}/dec/*.wasm
@@ -59,8 +58,6 @@ jobs:
           - codec: oxipng
             command: ./build.sh
           - codec: resize
-            command: ''
-          - codec: hqx
             command: ''
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
