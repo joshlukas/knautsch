@@ -32,6 +32,8 @@ Changes made to the original work (see the Git history for details):
     versions; the JPEG XL wrappers in codecs/jxl were rewritten for
     the public libjxl API, and the unused Node.js builds were removed.
   - Added a German translation with a language switch (src/client/i18n).
+  - Added optional anonymous usage statistics with a dashboard
+    (docker/knautsch-stats.mjs, src/copy/stats, src/client/usage.ts).
   - Added a container image (Dockerfile, docker/nginx.conf) and CI workflows.
 
 The image codecs in codecs/ contain third-party software under their own

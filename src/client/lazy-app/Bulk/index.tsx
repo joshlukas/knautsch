@@ -26,6 +26,8 @@ import {
   encoderMap,
 } from '../feature-meta';
 import { decodeImage, processSvg, compressImage } from '../image-pipeline';
+import { track, trackError } from 'client/usage';
+import { inputFormat, outputFormat } from '../usage-format';
 import type { SourceImage } from '../Compress';
 import { supportedEncoderMapP } from '../Compress/Options';
 import Expander from '../Compress/Options/Expander';
@@ -369,6 +371,7 @@ export default class Bulk extends Component<Props, State> {
         claimed.add(item.id);
         this.patchItem(item.id, { status: 'working' });
 
+        const started = performance.now();
         try {
           const result = await processFile(
             signal,
@@ -377,6 +380,20 @@ export default class Bulk extends Component<Props, State> {
             workerBridge,
           );
           if (signal.aborted) return;
+          track({
+            k: 'image',
+            mode: 'bulk',
+            in: await inputFormat(item.file),
+            out: outputFormat(settings.encoderState.type),
+            inBytes: item.file.size,
+            outBytes: result.file.size,
+            w: result.width,
+            h: result.height,
+            ms: performance.now() - started,
+            rs: settings.resize.enabled,
+            rot: settings.rotate !== 0,
+            kept: result.keptOriginal,
+          });
           this.patchItem(item.id, {
             status: 'done',
             result: result.file,
@@ -389,6 +406,12 @@ export default class Bulk extends Component<Props, State> {
           });
         } catch (err) {
           if (signal.aborted) return;
+          const decodeFailed =
+            err instanceof Error && /decode|HEIC|Photoshop/i.test(err.message);
+          trackError('bulk', decodeFailed ? 'decode' : 'process', err, {
+            in: await inputFormat(item.file),
+            inBytes: item.file.size,
+          });
           this.patchItem(item.id, {
             status: 'error',
             error: err instanceof Error ? err.message : String(err),
@@ -434,6 +457,7 @@ export default class Bulk extends Component<Props, State> {
       );
       triggerDownload(zip, 'knautsch-bulk.zip');
     } catch (err) {
+      trackError('bulk', 'zip', err);
       this.props.showSnack(
         `Couldn't create ZIP: ${err instanceof Error ? err.message : err}`,
         { actions: ['dismiss'] },

@@ -14,6 +14,7 @@ interface Props {
   downloadUrl?: string;
   flipSide: boolean;
   typeLabel: string;
+  onDownload?: () => void;
 }
 
 interface State {
@@ -45,7 +46,7 @@ export default class Results extends Component<Props, State> {
   }
 
   render(
-    { source, imageFile, downloadUrl, flipSide, typeLabel }: Props,
+    { source, imageFile, downloadUrl, flipSide, typeLabel, onDownload }: Props,
     { showLoadingState }: State,
   ) {
     const prettySize = imageFile && prettyBytes(imageFile.size);
@@ -109,6 +110,7 @@ export default class Results extends Component<Props, State> {
           class={showLoadingState ? style.downloadDisable : style.download}
           href={downloadUrl}
           download={imageFile ? imageFile.name : ''}
+          onClick={onDownload}
           title="Download"
         >
           <svg class={style.downloadBlobs} viewBox="0 0 89.6 86.9">

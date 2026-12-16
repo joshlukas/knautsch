@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Knautsch – Dashboard</title>
+    <link rel="icon" href="/theme/favicon.ico" />
+    <link rel="stylesheet" href="stats.css" />
+    <!-- The theme of this instance: colours and fonts apply here as well. -->
+    <link rel="stylesheet" href="/theme/theme.css" />
+    <script src="stats.js" defer></script>
+  </head>
+  <body class="stats">
+    <div class="stats-page">
+      <header class="stats-head">
+        <div class="stats-head-title">
+          <img class="stats-logo" src="/theme/logo.svg" alt="" />
+          <div>
+            <h1 data-t="title">Dashboard</h1>
+            <p class="stats-sub" id="sub"></p>
+          </div>
+        </div>
+        <nav class="stats-controls">
+          <div class="stats-lang" role="group" aria-label="Language">
+            <button type="button" data-lang="de">DE</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <button type="button" id="mode" class="stats-button"></button>
+          <a class="stats-button" href="/" data-t="back">← To the app</a>
+        </nav>
+      </header>
+
+      <div id="notice" class="stats-notice" hidden></div>
+
+      <main id="content" hidden>
+        <h2 data-t="usage">Usage</h2>
+        <div class="stats-kpis" id="kpis"></div>
+
+        <section class="stats-panel">
+          <div class="stats-panel-head">
+            <h3 data-t="perDay">Pictures per day (last 30 days)</h3>
+            <ul class="stats-legend" id="legend"></ul>
+          </div>
+          <div class="stats-chart" id="chart"></div>
+          <details class="stats-table">
+            <summary data-t="asTable">Show as table</summary>
+            <div class="stats-scroll"><table id="dayTable"></table></div>
+          </details>
+        </section>
+
+        <h2 data-t="formats">Formats (last 90 days)</h2>
+        <div class="stats-grid">
+          <section class="stats-panel">
+            <h3 data-t="formatsIn">Received</h3>
+            <div id="formatsIn"></div>
+          </section>
+          <section class="stats-panel">
+            <h3 data-t="formatsOut">Saved as</h3>
+            <div id="formatsOut"></div>
+          </section>
+          <section class="stats-panel">
+            <h3 data-t="failedFormats">Could not be read</h3>
+            <div id="failedFormats"></div>
+          </section>
+          <section class="stats-panel">
+            <h3 data-t="browsers">Browsers (visits, 30 days)</h3>
+            <div id="browsers"></div>
+          </section>
+        </div>
+
+        <h2 data-t="errors">Errors (last 30 days)</h2>
+        <div id="errors"></div>
+
+        <p class="stats-foot" data-t="privacy">
+          Counted is what the app did, not what it worked on: no file names, no
+          pictures, no addresses. Pictures never leave the browser.
+        </p>
+      </main>
+    </div>
+    <div class="stats-tip" id="tip" hidden></div>
+  </body>
+</html>

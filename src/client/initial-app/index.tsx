@@ -10,7 +10,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { start as startI18n } from 'client/i18n';
+import { getLang, start as startI18n } from 'client/i18n';
+import { track, trackError } from 'client/usage';
 import { h, render } from 'preact';
 import App from './App';
 
@@ -24,6 +25,12 @@ async function main() {
 // Translate what is on the page already, then everything the app renders.
 startI18n();
 main();
+
+// Anonymous usage statistics, if this server collects them.
+track({ k: 'visit', lang: getLang() });
+addEventListener('error', (event) => {
+  trackError('app', 'app', event.error || event.message);
+});
 
 // Let the browser UI follow the accent colour of the theme (/theme/theme.css).
 {

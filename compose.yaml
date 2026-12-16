@@ -18,6 +18,13 @@ services:
     #   KNAUTSCH_THEME: my-theme
     # volumes:
     #   - ./themes:/themes
+    # Usage statistics with a dashboard at /stats/ (see README, "Statistik"):
+    # anonymous counters, off by default. The folder must be writable for
+    # uid 101.
+    # environment:
+    #   KNAUTSCH_STATS: 'on'
+    # volumes:
+    #   - ./data:/data
     read_only: true
     tmpfs:
       - /tmp

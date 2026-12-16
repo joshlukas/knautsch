@@ -105,8 +105,9 @@ Danach läuft Knautsch auf <http://localhost:8080>.
 
 - Der Container läuft als unprivilegierter Benutzer (UID 101) und lauscht auf
   Port **8080**, nicht 80.
-- Es gibt keine Datenbank. Ein Volume und die Variable `KNAUTSCH_THEME` sind
-  nur für eigene Themes nötig.
+- Es gibt keine Datenbank. Volumes und Variablen sind nur für eigene Themes
+  (`KNAUTSCH_THEME`, `/themes`) und die Statistik (`KNAUTSCH_STATS`, `/data`)
+  nötig.
 - `GET /healthz` antwortet mit `200 ok`; ein Docker-Healthcheck ist eingebaut.
 
 ### HTTPS
@@ -206,6 +207,42 @@ Der Ordner `themes-local/` in diesem Repository ist per `.gitignore`
 ausgeschlossen und für private Themes gedacht. Marken, Logos und
 Hausschriften gehören nicht ins Repository.
 
+### Statistik: Dashboard unter `/stats/`
+
+Auf Wunsch zählt der Container mit, wie die Instanz genutzt wird, und zeigt das
+unter `/stats/` als Dashboard (Deutsch/Englisch, hell/dunkel, im Theme der
+Instanz): Bilder pro Tag, Editor und Bulk-Modus, Aufrufe, eingesparte
+Datenmenge, eingegangene und gespeicherte Formate, nicht lesbare Formate und
+die Fehler der letzten 30 Tage mit Meldung.
+
+Die Statistik ist **aus**, solange sie nicht eingeschaltet wird:
+
+```yaml
+environment:
+  KNAUTSCH_STATS: 'on'
+volumes:
+  - ./data:/data # muss für UID 101 beschreibbar sein
+```
+
+- **Was gezählt wird:** je Seitenaufruf Sprache und Browser (z. B. „Chrome 131
+  / Windows“); je gespeichertem Bild Modus, Ein- und Ausgabeformat, Dateigrößen,
+  Bildmaße und Dauer; je Fehler Schritt, Format, Dateigröße, Browser und die
+  Fehlermeldung.
+- **Was nicht gezählt wird:** Dateinamen, Bildinhalte, IP-Adressen, Benutzer.
+  Es gibt keine Cookies und keine Kennung, die Aufrufe einer Person verbindet.
+  Die Bilder selbst bleiben wie bisher im Browser.
+- **Wo es liegt:** als Textzeilen in `/data/events-JJJJ-MM.jsonl`, eine Datei je
+  Monat. Löschen einer Datei löscht den Monat. Ohne beschreibbares Volume
+  zählt der Container nur bis zum Neustart; das Dashboard weist darauf hin.
+- **Wer es sieht:** jeder, der die Instanz erreicht. Soll das Dashboard nur
+  bestimmten Personen offenstehen, `/stats/` und `/api/stats` im Reverse Proxy
+  schützen.
+- Technisch erledigt das ein kleines njs-Modul im nginx des Containers
+  (`docker/knautsch-stats.mjs`): `POST /api/event` nimmt Zählereignisse an
+  (begrenzte Größe und Rate, nur bekannte Felder), `GET /api/stats` liefert die
+  Auswertung. Ein Theme kann das Dashboard über die `--stats-*`-Variablen in
+  seiner `theme.css` einfärben (siehe `src/copy/stats/stats.css`).
+
 ### Image selbst bauen
 
 ```sh
@@ -216,8 +253,11 @@ docker build --build-arg SITE_ORIGIN=https://bilder.example.com -t knautsch .
 
 ## Privacy
 
-Knautsch sendet keine Bilder und keine Nutzungsdaten an einen Server. Es gibt
-kein Tracking und keine Aufrufe fremder Adressen; die Content-Security-Policy
+Knautsch sendet keine Bilder an einen Server. Nutzungsdaten gehen nur an den
+eigenen Server und nur, wenn dessen Betreiber die
+[Statistik](#statistik-dashboard-unter-stats) eingeschaltet hat – anonyme
+Zähler ohne Dateinamen, Bildinhalte oder IP-Adressen. Es gibt kein Tracking
+und keine Aufrufe fremder Adressen; die Content-Security-Policy
 des Containers erlaubt der Seite ausschließlich Verbindungen zur eigenen
 Adresse. Im Browser werden nur die eigenen Einstellungen (`localStorage`) und
 der Offline-Cache gespeichert.

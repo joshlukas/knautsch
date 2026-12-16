@@ -25,7 +25,14 @@ LABEL org.opencontainers.image.title="Knautsch" \
       org.opencontainers.image.source="https://github.com/joshlukas/knautsch" \
       org.opencontainers.image.licenses="Apache-2.0 AND LGPL-3.0-or-later AND BSD-3-Clause AND BSD-2-Clause AND MIT AND Zlib"
 
+COPY docker/nginx-main.conf /etc/nginx/nginx.conf
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Usage statistics (off unless KNAUTSCH_STATS=on). Mount a volume at /data to
+# keep them; see README, "Statistik".
+COPY docker/knautsch-stats.mjs /etc/nginx/knautsch-stats.mjs
+USER root
+RUN mkdir -p /data && chown 101:101 /data
+USER 101
 # Theme management: applies the selected theme at start and keeps watching the
 # themes folder. See README, "Theme".
 COPY --chmod=755 docker/knautsch-theme /usr/local/bin/knautsch-theme

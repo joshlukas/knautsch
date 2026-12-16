@@ -115,6 +115,10 @@ jobs:
           curl -fsS -I "http://127.0.0.1:8080/$wasm" | grep -qi '^content-type: application/wasm'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/bulk)" = "301"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/_headers)" = "404"
+          # Usage statistics are off unless switched on.
+          curl -fsS http://127.0.0.1:8080/stats/ | grep -q 'stats.js'
+          test "$(curl -fsS http://127.0.0.1:8080/api/stats)" = '{"enabled":false}'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d '[{"k":"visit"}]' http://127.0.0.1:8080/api/event)" = "404"
       - name: Check ZIP themes and switching
         run: |
           set -euxo pipefail
@@ -150,5 +154,43 @@ jobs:
           css | grep -q demo-theme-marker
           # The themes folder itself is not reachable from the web.
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/themes/demo.zip)" = "404"
+      - name: Check usage statistics
+        run: |
+          set -euxo pipefail
+          docker rm -f knautsch
+          mkdir -p data && chmod 777 data
+          start() {
+            docker run -d --name knautsch -p 8080:8080 --read-only --tmpfs /tmp \
+              --cap-drop ALL --security-opt no-new-privileges:true \
+              -e KNAUTSCH_STATS=on "$@" knautsch:test
+            for i in $(seq 1 30); do
+              curl -fsS http://127.0.0.1:8080/healthz && break
+              sleep 1
+            done
+          }
+          post() { curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$1" http://127.0.0.1:8080/api/event; }
+          stats() { curl -fsS 'http://127.0.0.1:8080/api/stats?tz=-60'; }
+
+          start -v "$PWD/data:/data"
+          test "$(post '[{"k":"visit","lang":"de"},{"k":"image","mode":"bulk","in":"heic","out":"jpeg","inBytes":1000,"outBytes":400,"w":10,"h":10,"name":"secret.heic"},{"k":"error","mode":"editor","step":"decode","in":"cr2","msg":"no"},{"k":"junk"}]')" = "204"
+          test "$(post 'not json')" = "400"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/event)" = "403"
+          stats | tee stats.json
+          jq -e '.enabled and .persistent and .totals.all.visits == 1 and .totals.all.images == 1 and .totals.all.errors == 1' stats.json
+          jq -e '.formatsIn == [["heic",1]] and .failedFormats == [["cr2",1]] and (.days | length) == 30' stats.json
+          curl -fsS -I 'http://127.0.0.1:8080/api/stats' | grep -qi '^content-type: application/json'
+          curl -fsS -I 'http://127.0.0.1:8080/api/stats' | grep -qi '^content-security-policy: '
+          # Stored as plain lines, without what was not asked for.
+          test "$(cat data/events-*.jsonl | wc -l)" = "3"
+          ! grep -q secret data/events-*.jsonl
+          # The figures survive a new container.
+          docker rm -f knautsch
+          start -v "$PWD/data:/data"
+          stats | jq -e '.totals.all.images == 1'
+          # Without a volume it still counts, and says that it won't last.
+          docker rm -f knautsch
+          start
+          test "$(post '[{"k":"visit"}]')" = "204"
+          stats | jq -e '.persistent == false and .totals.all.visits == 1'
       - if: always()
         run: docker logs knautsch

@@ -4,6 +4,8 @@ import * as style from './style.css';
 import 'add-css:./style.css';
 import { abortable, assertSignal } from '../util';
 import { decodeImage, compressImage, processSvg } from '../image-pipeline';
+import { track, trackError } from 'client/usage';
+import { inputFormat, outputFormat } from '../usage-format';
 import {
   PreprocessorState,
   ProcessorState,
@@ -460,11 +462,42 @@ export default class Compress extends Component<Props, State> {
     if (immediate) {
       this.updateImage();
     } else {
-      this.updateImageTimeout = window.setTimeout(() => this.updateImage(), delay);
+      this.updateImageTimeout = window.setTimeout(
+        () => this.updateImage(),
+        delay,
+      );
     }
   }
 
   private sourceFile: File;
+
+  private async reportError(step: 'decode' | 'process', err: unknown) {
+    const file = this.sourceFile;
+    trackError('editor', step, err, {
+      in: await inputFormat(file),
+      inBytes: file.size,
+    });
+  }
+
+  /** Usage statistics: a download from the editor counts as one picture. */
+  private onDownload = async (index: 0 | 1) => {
+    const { source, sides, preprocessorState } = this.state;
+    const side = sides[index];
+    const settings = side.encodedSettings;
+    if (!source || !side.file || !settings || !settings.encoderState) return;
+    track({
+      k: 'image',
+      mode: 'editor',
+      in: await inputFormat(source.file),
+      out: outputFormat(settings.encoderState.type),
+      inBytes: source.file.size,
+      outBytes: side.file.size,
+      w: side.processed ? side.processed.width : 0,
+      h: side.processed ? side.processed.height : 0,
+      rs: settings.processorState.resize.enabled,
+      rot: preprocessorState.rotate.rotate !== 0,
+    });
+  };
   /** The in-progress job for decoding and preprocessing */
   private activeMainJob?: MainJob;
   /** The in-progress job for each side (processing and encoding) */
@@ -604,6 +637,7 @@ export default class Compress extends Component<Props, State> {
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
         this.props.showSnack(`Source decoding error: ${err}`);
+        this.reportError('decode', err);
         throw err;
       }
     } else {
@@ -792,6 +826,7 @@ export default class Compress extends Component<Props, State> {
           return { sides };
         });
         this.props.showSnack(`Processing error: ${err}`);
+        this.reportError('process', err);
         throw err;
       }
     });
@@ -827,6 +862,7 @@ export default class Compress extends Component<Props, State> {
         source={source}
         loading={loading || side.loading}
         flipSide={mobileView || index === 1}
+        onDownload={() => this.onDownload(index as 0 | 1)}
         typeLabel={
           side.latestSettings.encoderState
             ? encoderMap[side.latestSettings.encoderState.type].meta.label

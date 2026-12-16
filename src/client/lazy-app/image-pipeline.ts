@@ -56,7 +56,8 @@ export async function decodeImage(
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') throw err;
     console.log(err);
-    throw Error("Couldn't decode image");
+    // The reason is kept for the usage statistics; people see the short text.
+    throw Object.assign(Error("Couldn't decode image"), { cause: err });
   }
 }
 
