@@ -41,7 +41,7 @@
     "preact": "^10.29.8",
     "preact-render-to-string": "^6.8.4",
     "prettier": "^3.10.3",
-    "rollup": "^4.71.1",
+    "rollup": "^5.0.4",
     "typescript": "^5.9.3",
     "utif2": "^4.1.0",
     "wasm-feature-detect": "^1.10.1"
